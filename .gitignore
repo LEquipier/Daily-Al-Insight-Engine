@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Runtime outputs; curated examples remain tracked under docs/examples.
+data/raw/*.jsonl
+data/normalized/*.jsonl
+data/structured/*.jsonl
+data/events/*.json
+data/reports/*.json
+data/reports/*.md
+data/reports/*.html
+!data/**/.gitkeep

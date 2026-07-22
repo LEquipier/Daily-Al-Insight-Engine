@@ -1,0 +1,101 @@
+sources:
+  - id: google_blog
+    name: Google Blog
+    kind: rss
+    tier: primary
+    language: mixed
+    url: https://blog.google/rss/
+    enabled: true
+    limit: 20
+    reviewed_at: 2026-07-21
+    documentation_url: https://blog.google/rss/
+    rate_limit: No published numeric limit; one conditional daily request.
+    content_basis: Public official RSS metadata and source-provided summary.
+    fallback: Continue with other sources and record degraded official-source coverage.
+
+  - id: techcrunch_ai
+    name: TechCrunch AI
+    kind: rss
+    tier: secondary
+    language: en
+    url: https://techcrunch.com/category/artificial-intelligence/feed/
+    enabled: true
+    limit: 12
+    reviewed_at: 2026-07-21
+    documentation_url: https://techcrunch.com/tag/rss/
+    rate_limit: No published numeric limit; one daily feed request.
+    content_basis: Public RSS metadata and source-provided summary only.
+    fallback: Continue with official/research sources and record the failure.
+
+  - id: the_verge_ai
+    name: The Verge AI
+    kind: rss
+    tier: secondary
+    language: en
+    url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+    enabled: true
+    limit: 12
+    reviewed_at: 2026-07-21
+    documentation_url: https://www.theverge.com/rss/index.xml
+    rate_limit: No published numeric limit; one daily feed request.
+    content_basis: Public Atom metadata and source-provided summary only.
+    fallback: Continue with other media sources and record the failure.
+
+  - id: arxiv_ai
+    name: arXiv AI/CL/LG
+    kind: arxiv
+    tier: primary
+    language: en
+    url: https://export.arxiv.org/api/query
+    enabled: true
+    limit: 12
+    reviewed_at: 2026-07-21
+    documentation_url: https://info.arxiv.org/help/api/index.html
+    rate_limit: Space repeated arXiv API calls by at least three seconds.
+    content_basis: Public Atom metadata and abstracts.
+    fallback: Preserve cached/offline research fixtures and record the failure.
+
+  - id: github_releases
+    name: GitHub AI project releases
+    kind: github_releases
+    tier: primary
+    language: en
+    enabled: true
+    limit: 2
+    repositories:
+      - huggingface/transformers
+      - vllm-project/vllm
+      - ollama/ollama
+    reviewed_at: 2026-07-21
+    documentation_url: https://docs.github.com/en/rest/releases/releases
+    rate_limit: Unauthenticated GitHub REST limit applies; only six repository requests per run.
+    content_basis: Public release metadata and bounded release notes.
+    fallback: Skip exhausted repositories independently and retain offline fixtures.
+
+  - id: hacker_news
+    name: Hacker News signals
+    kind: hacker_news
+    tier: attention
+    language: en
+    url: https://hacker-news.firebaseio.com/v0
+    enabled: true
+    limit: 40
+    reviewed_at: 2026-07-21
+    documentation_url: https://github.com/HackerNews/API
+    rate_limit: Public Firebase API; bounded to 41 requests per run.
+    content_basis: Public story metadata; score/comments are attention signals only.
+    fallback: Set attention to neutral when unavailable; never treat HN as factual corroboration alone.
+
+  - id: manual_zh
+    name: Manual Chinese-language inputs
+    kind: manual_jsonl
+    tier: mixed
+    language: zh
+    path: data/manual/chinese_sources.jsonl
+    enabled: true
+    limit: 20
+    reviewed_at: 2026-07-21
+    documentation_url: docs/data-sources.md
+    rate_limit: Manual import; no automated remote request.
+    content_basis: Human-written short summary with original URL and timestamp.
+    fallback: Allow lower Chinese coverage and disclose it in the report.

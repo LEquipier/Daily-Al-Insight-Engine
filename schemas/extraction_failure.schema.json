@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "failed_at": {
+      "format": "date-time",
+      "title": "Failed At",
+      "type": "string"
+    },
+    "provider_errors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Provider Errors",
+      "type": "array"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "document_id",
+    "failed_at",
+    "reason"
+  ],
+  "title": "ExtractionFailure",
+  "type": "object"
+}

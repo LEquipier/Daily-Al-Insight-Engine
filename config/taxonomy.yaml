@@ -1,0 +1,80 @@
+ai_keywords:
+  en:
+    - artificial intelligence
+    - machine learning
+    - deep learning
+    - large language model
+    - llm
+    - generative ai
+    - foundation model
+    - multimodal
+    - inference
+    - ai agent
+    - openai
+    - deepseek
+    - anthropic
+    - gemini
+    - llama
+    - mistral
+    - hugging face
+    - nvidia
+  zh:
+    - 人工智能
+    - 机器学习
+    - 深度学习
+    - 大语言模型
+    - 大模型
+    - 生成式AI
+    - 生成式 AI
+    - 生成式人工智能
+    - 多模态
+    - 智能体
+    - 具身智能
+    - 物理 AI
+    - AI 应用
+    - 机器人
+    - 推理模型
+    - 算力
+    - 芯片
+
+event_types:
+  - model_release
+  - product_launch
+  - research
+  - funding
+  - partnership
+  - policy_regulation
+  - security_safety
+  - infrastructure
+  - benchmark
+  - business_strategy
+  - other
+
+topics:
+  - foundation_models
+  - agents
+  - multimodal
+  - developer_tools
+  - enterprise_ai
+  - chips_compute
+  - robotics
+  - research
+  - policy
+  - safety_security
+  - open_source
+  - consumer_ai
+  - other
+
+authoritative_domains:
+  - openai.com
+  - anthropic.com
+  - deepseek.com
+  - ai.google
+  - blog.google
+  - github.com
+  - arxiv.org
+  - huggingface.co
+  - nvidia.com
+  - europa.eu
+  - whitehouse.gov
+  - gov.cn

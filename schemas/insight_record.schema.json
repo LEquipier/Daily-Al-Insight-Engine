@@ -1,0 +1,423 @@
+{
+  "$defs": {
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_type": {
+          "enum": [
+            "fact",
+            "opinion",
+            "inference"
+          ],
+          "title": "Claim Type",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "statement",
+        "claim_type",
+        "confidence"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Entity": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_type": {
+          "enum": [
+            "company",
+            "model",
+            "product",
+            "person",
+            "organization",
+            "country_region",
+            "other"
+          ],
+          "title": "Entity Type",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "normalized_name": {
+          "minLength": 1,
+          "title": "Normalized Name",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "entity_type",
+        "normalized_name",
+        "role"
+      ],
+      "title": "Entity",
+      "type": "object"
+    },
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "default": "summary",
+          "enum": [
+            "title",
+            "summary",
+            "metadata"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "source_document_id": {
+          "title": "Source Document Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_document_id",
+        "quote"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    },
+    "ImpactAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "application": {
+          "title": "Application",
+          "type": "string"
+        },
+        "capital": {
+          "title": "Capital",
+          "type": "string"
+        },
+        "policy": {
+          "title": "Policy",
+          "type": "string"
+        },
+        "technical": {
+          "title": "Technical",
+          "type": "string"
+        }
+      },
+      "required": [
+        "technical",
+        "application",
+        "policy",
+        "capital"
+      ],
+      "title": "ImpactAssessment",
+      "type": "object"
+    },
+    "KeyFact": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "predicate": {
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "statement",
+        "subject",
+        "predicate",
+        "object",
+        "confidence"
+      ],
+      "title": "KeyFact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "entities": {
+      "items": {
+        "$ref": "#/$defs/Entity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "event_type": {
+      "enum": [
+        "model_release",
+        "product_launch",
+        "research",
+        "funding",
+        "partnership",
+        "policy_regulation",
+        "security_safety",
+        "infrastructure",
+        "benchmark",
+        "business_strategy",
+        "other"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "extracted_at": {
+      "format": "date-time",
+      "title": "Extracted At",
+      "type": "string"
+    },
+    "geographic_scope": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Geographic Scope",
+      "type": "array"
+    },
+    "impact": {
+      "$ref": "#/$defs/ImpactAssessment"
+    },
+    "impact_summary": {
+      "title": "Impact Summary",
+      "type": "string"
+    },
+    "is_ai_related": {
+      "title": "Is Ai Related",
+      "type": "boolean"
+    },
+    "key_facts": {
+      "items": {
+        "$ref": "#/$defs/KeyFact"
+      },
+      "title": "Key Facts",
+      "type": "array"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "opportunities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Opportunities",
+      "type": "array"
+    },
+    "primary_topic": {
+      "enum": [
+        "foundation_models",
+        "agents",
+        "multimodal",
+        "developer_tools",
+        "enterprise_ai",
+        "chips_compute",
+        "robotics",
+        "research",
+        "policy",
+        "safety_security",
+        "open_source",
+        "consumer_ai",
+        "other"
+      ],
+      "title": "Primary Topic",
+      "type": "string"
+    },
+    "prompt_version": {
+      "default": "extract_v1",
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "provider": {
+      "title": "Provider",
+      "type": "string"
+    },
+    "provider_usage": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Provider Usage",
+      "type": "object"
+    },
+    "quality_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Flags",
+      "type": "array"
+    },
+    "relevance_reason": {
+      "title": "Relevance Reason",
+      "type": "string"
+    },
+    "relevance_score": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Relevance Score",
+      "type": "integer"
+    },
+    "risks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Risks",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "secondary_topics": {
+      "items": {
+        "enum": [
+          "foundation_models",
+          "agents",
+          "multimodal",
+          "developer_tools",
+          "enterprise_ai",
+          "chips_compute",
+          "robotics",
+          "research",
+          "policy",
+          "safety_security",
+          "open_source",
+          "consumer_ai",
+          "other"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Secondary Topics",
+      "type": "array"
+    },
+    "time_horizon": {
+      "enum": [
+        "immediate",
+        "near_term",
+        "long_term",
+        "unclear"
+      ],
+      "title": "Time Horizon",
+      "type": "string"
+    },
+    "validation_status": {
+      "enum": [
+        "valid",
+        "repaired",
+        "heuristic"
+      ],
+      "title": "Validation Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "is_ai_related",
+    "relevance_score",
+    "relevance_reason",
+    "event_type",
+    "primary_topic",
+    "impact",
+    "impact_summary",
+    "time_horizon",
+    "confidence",
+    "document_id",
+    "extracted_at",
+    "provider",
+    "model",
+    "validation_status"
+  ],
+  "title": "InsightRecord",
+  "type": "object"
+}

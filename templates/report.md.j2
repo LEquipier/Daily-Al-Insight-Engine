@@ -1,0 +1,81 @@
+# Daily AI Insight — {{ report.report_date }}
+
+> Generated {{ report.generated_at }} · Timezone: {{ report.timezone }} · Run: `{{ report.pipeline_run_id }}`
+
+## Executive summary
+
+{{ report.executive_summary }}
+
+## Top events
+
+{% if event_views %}{% for view in event_views %}
+### {{ loop.index }}. {{ view.event.title }}
+
+- Importance: **{{ "%.1f"|format(view.event.score.total) }}/100**
+- Type/topic: `{{ view.event.event_type }}` / `{{ view.event.primary_topic }}`
+- Independent configured sources: {{ view.event.source_count }}; primary sources: {{ view.event.primary_source_count }}
+- Evidence: {{ view.citation_labels|join(", ") if view.citation_labels else "no rendered citation" }}
+
+{{ view.event.summary }}
+
+Background: {{ view.event.background }}
+
+Impact dimensions:
+
+- Technical: {{ view.event.impact.technical }}
+- Application: {{ view.event.impact.application }}
+- Policy: {{ view.event.impact.policy }}
+- Capital: {{ view.event.impact.capital }}
+- Confidence: {{ "%.2f"|format(view.event.confidence) }}
+
+{% if view.event.facts %}Facts:
+{% for fact in view.event.facts %}
+- {{ fact.statement }} {% for label in view.fact_citations[loop.index0] %}{{ label }}{% endfor %}
+{% endfor %}{% endif %}
+{% if view.event.contradictions %}Unresolved contradictions:
+{% for item in view.event.contradictions %}
+- {{ item }}
+{% endfor %}{% endif %}
+{% if view.event.unresolved_questions %}Open questions:
+{% for item in view.event.unresolved_questions %}
+- {{ item }}
+{% endfor %}{% endif %}
+{% endfor %}{% else %}No events met the evidence and relevance criteria for this run.
+{% endif %}
+
+## Trend signals
+
+{% if trend_views %}{% for view in trend_views %}
+- **{{ view.trend.name }}** (`{{ view.trend.status }}`): {{ view.trend.analysis }} {{ view.citation_labels|join("") }}
+{% endfor %}{% else %}- No trend signal passed the minimum evidence threshold.
+{% endif %}
+
+## Risk inferences
+
+{% for item in report.risks %}- {{ item }}
+{% else %}- No specific risk inference was generated.
+{% endfor %}
+
+## Opportunity inferences
+
+{% for item in report.opportunities %}- {{ item }}
+{% else %}- No specific opportunity inference was generated.
+{% endfor %}
+
+## Data quality
+
+{% for item in report.data_quality_notes %}- {{ item }}
+{% else %}- No pipeline warning was recorded.
+{% endfor %}
+
+## Methodology
+
+{% for item in report.methodology_notes %}- {{ item }}
+{% endfor %}
+
+## Sources
+
+{% for citation in report.citations %}[{{ citation.number }}] [{{ citation.title }}]({{ citation.url }}) — {{ citation.source_name }}{% if citation.published_at %}, {{ citation.published_at }}{% endif %}
+
+{% else %}No sources were cited.
+{% endfor %}

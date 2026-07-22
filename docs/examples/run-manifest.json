@@ -1,0 +1,106 @@
+{
+  "artifacts": [
+    {
+      "path": "data/raw/20260722T001506Z_d4426e11.jsonl",
+      "record_count": 105,
+      "sha256": "648de683dbf4f7b955c3b6fdcbff80b19ed7591aa235e375b9019b0c4518931f",
+      "stage": "collect"
+    },
+    {
+      "path": "data/normalized/20260722T001506Z_d4426e11.jsonl",
+      "record_count": 105,
+      "sha256": "943b925538f64635578c6e177a0544a6fb2ac69f231034760dfa82d88853162f",
+      "stage": "normalize"
+    },
+    {
+      "path": "data/structured/20260722T001506Z_d4426e11.jsonl",
+      "record_count": 20,
+      "sha256": "00d99f73af3a0b5936f0d912549a8152cb6f4ae0715e3fd07962de5061a5a520",
+      "stage": "extract"
+    },
+    {
+      "path": "data/structured/20260722T001506Z_d4426e11.quarantine.jsonl",
+      "record_count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stage": "quarantine"
+    },
+    {
+      "path": "data/events/20260722T001506Z_d4426e11.json",
+      "record_count": 5,
+      "sha256": "244b055442fa21672269b4515d2301bd0f6fdbfb63f9c1aad9b6e4554a0fc695",
+      "stage": "analyze"
+    },
+    {
+      "path": "data/reports/20260722T001506Z_d4426e11/daily-ai-insight.json",
+      "record_count": 1,
+      "sha256": "548e0392f8629eb766d7a5be374d55df44a2c7891e01f50f5d6fd562c9e9e76f",
+      "stage": "render_json"
+    },
+    {
+      "path": "data/reports/20260722T001506Z_d4426e11/daily-ai-insight.md",
+      "record_count": 1,
+      "sha256": "f10eacbb1575ba3ccbbdbafba0f5ab0267556f7bf3ba82dfa3e6caa1fa02b4df",
+      "stage": "render_markdown"
+    },
+    {
+      "path": "data/reports/20260722T001506Z_d4426e11/daily-ai-insight.html",
+      "record_count": 1,
+      "sha256": "d3c8abc412ba0ba489fdbfc2346472f104c802ca90dd662d205b32534c72c79c",
+      "stage": "render_html"
+    }
+  ],
+  "completed_at": "2026-07-22T00:23:26.121155Z",
+  "configuration_sha256": "4c0c7b45d177ec9f632bd0c76ac4b5d7691ed0f59821cfd4be426db678a40713",
+  "degraded_mode": true,
+  "errors": [
+    "doc_6708396db5b752e736b5: openai attempt 1: ExtractionError: key_facts[0] quote is not verbatim; claims[0] quote is not verbatim",
+    "doc_38885fe60baaa94c0889: openai attempt 1: ExtractionError: claims[1] quote is not verbatim"
+  ],
+  "expanded_window": true,
+  "offline": false,
+  "prompt_version": "extract_v1",
+  "provider_order": [
+    "openai",
+    "deepseek"
+  ],
+  "reporting_window_end": "2026-07-22T16:00:00Z",
+  "reporting_window_start": "2026-07-21T16:00:00Z",
+  "run_id": "20260722T001506Z_d4426e11",
+  "schema_version": "1.0.0",
+  "schema_versions": {
+    "daily_report": "1.0.0",
+    "event_cluster": "1.0.0",
+    "extraction_failure": "1.0.0",
+    "insight_record": "1.0.0",
+    "normalized_document": "1.0.0",
+    "raw_document": "1.0.0",
+    "run_manifest": "1.0.0"
+  },
+  "source_stats": {
+    "attempted": 7,
+    "configured": 7,
+    "failed": 0,
+    "imported_artifacts": 0,
+    "records": 105,
+    "succeeded": 7
+  },
+  "stage_counts": {
+    "ai_related": 20,
+    "analyze": 5,
+    "collect": 105,
+    "eligible_daily": 6,
+    "eligible_window": 26,
+    "extract": 20,
+    "normalize": 105,
+    "quarantine": 0,
+    "selected_for_extraction": 20
+  },
+  "started_at": "2026-07-22T00:15:06.802415Z",
+  "status": "completed",
+  "usage": {
+    "documents": 20,
+    "input_tokens": 26447,
+    "local_rule_documents": 0,
+    "output_tokens": 28418
+  }
+}

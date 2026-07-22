@@ -1,0 +1,236 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "authors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Authors",
+      "type": "array"
+    },
+    "canonical_url": {
+      "title": "Canonical Url",
+      "type": "string"
+    },
+    "collected_at": {
+      "format": "date-time",
+      "title": "Collected At",
+      "type": "string"
+    },
+    "content_basis": {
+      "default": "api",
+      "enum": [
+        "feed",
+        "api",
+        "manual",
+        "fixture"
+      ],
+      "title": "Content Basis",
+      "type": "string"
+    },
+    "content_hash": {
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "content_type": {
+      "default": "metadata",
+      "title": "Content Type",
+      "type": "string"
+    },
+    "dedupe_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Dedupe Reasons",
+      "type": "array"
+    },
+    "detected_language": {
+      "enum": [
+        "zh",
+        "en",
+        "mixed",
+        "unknown"
+      ],
+      "title": "Detected Language",
+      "type": "string"
+    },
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "duplicate_group_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duplicate Group Id"
+    },
+    "engagement": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Engagement",
+      "type": "object"
+    },
+    "fetch_status": {
+      "default": "ok",
+      "enum": [
+        "ok",
+        "partial",
+        "error"
+      ],
+      "title": "Fetch Status",
+      "type": "string"
+    },
+    "filter_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Filter Reasons",
+      "type": "array"
+    },
+    "is_ai_candidate": {
+      "title": "Is Ai Candidate",
+      "type": "boolean"
+    },
+    "is_representative": {
+      "default": true,
+      "title": "Is Representative",
+      "type": "boolean"
+    },
+    "normalized_at": {
+      "format": "date-time",
+      "title": "Normalized At",
+      "type": "string"
+    },
+    "normalized_text": {
+      "title": "Normalized Text",
+      "type": "string"
+    },
+    "normalized_title": {
+      "title": "Normalized Title",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    },
+    "published_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At Utc"
+    },
+    "quality_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Flags",
+      "type": "array"
+    },
+    "raw_metadata": {
+      "additionalProperties": true,
+      "title": "Raw Metadata",
+      "type": "object"
+    },
+    "rights_note": {
+      "default": "Metadata and short source-provided summary only.",
+      "title": "Rights Note",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "source_kind": {
+      "title": "Source Kind",
+      "type": "string"
+    },
+    "source_language": {
+      "default": "unknown",
+      "title": "Source Language",
+      "type": "string"
+    },
+    "source_name": {
+      "title": "Source Name",
+      "type": "string"
+    },
+    "source_tier": {
+      "enum": [
+        "primary",
+        "secondary",
+        "attention",
+        "mixed"
+      ],
+      "title": "Source Tier",
+      "type": "string"
+    },
+    "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "usable_characters": {
+      "default": 0,
+      "title": "Usable Characters",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "document_id",
+    "source_id",
+    "source_name",
+    "source_kind",
+    "source_tier",
+    "url",
+    "title",
+    "collected_at",
+    "content_hash",
+    "normalized_at",
+    "canonical_url",
+    "normalized_title",
+    "normalized_text",
+    "detected_language",
+    "is_ai_candidate"
+  ],
+  "title": "NormalizedDocument",
+  "type": "object"
+}

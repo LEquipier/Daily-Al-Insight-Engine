@@ -1,0 +1,4 @@
+interface:
+  display_name: "Daily AI Insight"
+  short_description: "Build an evidence-grounded free-data AI news pipeline"
+  default_prompt: "Use $daily-ai-insight to implement the next repository task while preserving pipeline contracts and evidence gates."
