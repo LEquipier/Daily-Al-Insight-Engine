@@ -26,7 +26,7 @@ def test_every_stage_validates_and_renders(tmp_path) -> None:
     validate_against_schema("daily_report", report)
     json_path, markdown_path, html_path = render_report(report, tmp_path)
     assert json_path.exists()
-    assert "Daily AI Insight" in markdown_path.read_text(encoding="utf-8")
+    assert "AI 舆情分析日报" in markdown_path.read_text(encoding="utf-8")
     html = html_path.read_text(encoding="utf-8")
     assert "plotly" in html.lower()
     assert "Fixture" in html or "样例" in html
@@ -38,4 +38,4 @@ def test_rendering_is_deterministic_and_has_empty_state(tmp_path) -> None:
     second = render_report(report, tmp_path / "b")
     assert first[1].read_bytes() == second[1].read_bytes()
     assert first[2].read_bytes() == second[2].read_bytes()
-    assert "No validated events" in first[2].read_text(encoding="utf-8")
+    assert "没有事件同时满足证据与相关度条件" in first[2].read_text(encoding="utf-8")

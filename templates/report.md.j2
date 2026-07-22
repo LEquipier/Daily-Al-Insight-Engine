@@ -1,81 +1,81 @@
-# Daily AI Insight — {{ report.report_date }}
+# AI 舆情分析日报 — {{ report.report_date }}
 
-> Generated {{ report.generated_at }} · Timezone: {{ report.timezone }} · Run: `{{ report.pipeline_run_id }}`
+> 生成时间：{{ report.generated_at }} · 报告时区：{{ report.timezone }} · 运行编号：`{{ report.pipeline_run_id }}`
 
-## Executive summary
+## 执行摘要
 
 {{ report.executive_summary }}
 
-## Top events
+## 今日重要事件
 
 {% if event_views %}{% for view in event_views %}
 ### {{ loop.index }}. {{ view.event.title }}
 
-- Importance: **{{ "%.1f"|format(view.event.score.total) }}/100**
-- Type/topic: `{{ view.event.event_type }}` / `{{ view.event.primary_topic }}`
-- Independent configured sources: {{ view.event.source_count }}; primary sources: {{ view.event.primary_source_count }}
-- Evidence: {{ view.citation_labels|join(", ") if view.citation_labels else "no rendered citation" }}
+- 重要性：**{{ "%.1f"|format(view.event.score.total) }}/100**
+- 事件类型与主题：`{{ view.event.event_type }}` / `{{ view.event.primary_topic }}`
+- 独立配置来源：{{ view.event.source_count }} 个；一手来源：{{ view.event.primary_source_count }} 个
+- 证据：{{ view.citation_labels|join("、") if view.citation_labels else "没有可显示的引用" }}
 
 {{ view.event.summary }}
 
-Background: {{ view.event.background }}
+背景：{{ view.event.background }}
 
-Impact dimensions:
+影响分析：
 
-- Technical: {{ view.event.impact.technical }}
-- Application: {{ view.event.impact.application }}
-- Policy: {{ view.event.impact.policy }}
-- Capital: {{ view.event.impact.capital }}
-- Confidence: {{ "%.2f"|format(view.event.confidence) }}
+- 技术：{{ view.event.impact.technical }}
+- 应用：{{ view.event.impact.application }}
+- 政策：{{ view.event.impact.policy }}
+- 资本：{{ view.event.impact.capital }}
+- 置信度：{{ "%.2f"|format(view.event.confidence) }}
 
-{% if view.event.facts %}Facts:
+{% if view.event.facts %}已确认事实：
 {% for fact in view.event.facts %}
 - {{ fact.statement }} {% for label in view.fact_citations[loop.index0] %}{{ label }}{% endfor %}
 {% endfor %}{% endif %}
-{% if view.event.contradictions %}Unresolved contradictions:
+{% if view.event.contradictions %}尚未解决的矛盾：
 {% for item in view.event.contradictions %}
 - {{ item }}
 {% endfor %}{% endif %}
-{% if view.event.unresolved_questions %}Open questions:
+{% if view.event.unresolved_questions %}待确认问题：
 {% for item in view.event.unresolved_questions %}
 - {{ item }}
 {% endfor %}{% endif %}
-{% endfor %}{% else %}No events met the evidence and relevance criteria for this run.
+{% endfor %}{% else %}本次运行没有事件同时满足证据与相关度条件。
 {% endif %}
 
-## Trend signals
+## 趋势信号
 
 {% if trend_views %}{% for view in trend_views %}
 - **{{ view.trend.name }}** (`{{ view.trend.status }}`): {{ view.trend.analysis }} {{ view.citation_labels|join("") }}
-{% endfor %}{% else %}- No trend signal passed the minimum evidence threshold.
+{% endfor %}{% else %}- 没有趋势信号达到最低证据门槛。
 {% endif %}
 
-## Risk inferences
+## 风险提示（分析推断）
 
 {% for item in report.risks %}- {{ item }}
-{% else %}- No specific risk inference was generated.
+{% else %}- 本次没有生成具体风险推断。
 {% endfor %}
 
-## Opportunity inferences
+## 机会提示（分析推断）
 
 {% for item in report.opportunities %}- {{ item }}
-{% else %}- No specific opportunity inference was generated.
+{% else %}- 本次没有生成具体机会推断。
 {% endfor %}
 
-## Data quality
+## 数据质量
 
 {% for item in report.data_quality_notes %}- {{ item }}
-{% else %}- No pipeline warning was recorded.
+{% else %}- 本次管道没有记录警告。
 {% endfor %}
 
-## Methodology
+## 分析方法
 
 {% for item in report.methodology_notes %}- {{ item }}
 {% endfor %}
 
-## Sources
+## 来源
 
 {% for citation in report.citations %}[{{ citation.number }}] [{{ citation.title }}]({{ citation.url }}) — {{ citation.source_name }}{% if citation.published_at %}, {{ citation.published_at }}{% endif %}
 
-{% else %}No sources were cited.
+{% else %}本次报告没有引用来源。
 {% endfor %}

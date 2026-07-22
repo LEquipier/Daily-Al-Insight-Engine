@@ -25,12 +25,12 @@ def _document_prompt(document: NormalizedDocument, repair_feedback: str = "") ->
         "published_at": document.published_at.isoformat() if document.published_at else None,
         "url": document.canonical_url,
     }
-    repair = f"\nPrevious validation failed. Repair these issues: {repair_feedback}" if repair_feedback else ""
-    return "Extract the supplied document as JSON.\nDOCUMENT:\n" + json.dumps(payload, ensure_ascii=False) + repair
+    repair = f"\n上一次校验失败，请修复以下问题：{repair_feedback}" if repair_feedback else ""
+    return "把下面这篇文档抽取为 JSON。\n文档：\n" + json.dumps(payload, ensure_ascii=False) + repair
 
 
 def _system_prompt() -> str:
-    return (REPO_ROOT / "prompts" / "extract_v1.md").read_text(encoding="utf-8")
+    return (REPO_ROOT / "prompts" / "extract_v2_zh.md").read_text(encoding="utf-8")
 
 
 def validate_evidence(payload: InsightPayload, document: NormalizedDocument) -> None:
@@ -42,12 +42,12 @@ def validate_evidence(payload: InsightPayload, document: NormalizedDocument) -> 
     )
     for label, evidence_list, required in evidence_items:
         if required and not evidence_list:
-            errors.append(f"{label} has no evidence")
+            errors.append(f"{label} 没有证据")
         for evidence in evidence_list:
             if evidence.source_document_id != document.document_id:
-                errors.append(f"{label} references another document")
+                errors.append(f"{label} 引用了其他文档")
             if evidence.quote not in searchable:
-                errors.append(f"{label} quote is not verbatim")
+                errors.append(f"{label} 的引文没有逐字匹配")
     if errors:
         raise ExtractionError("; ".join(errors))
 
@@ -75,7 +75,7 @@ class OpenAIProvider:
             reasoning={"effort": self.settings.openai_reasoning_effort},
         )
         if response.output_parsed is None:
-            raise ExtractionError("OpenAI returned no parsed structured output")
+            raise ExtractionError("OpenAI 没有返回已解析的结构化输出")
         if response.usage:
             self.last_usage = {
                 "input_tokens": int(response.usage.input_tokens or 0),
@@ -105,7 +105,7 @@ class DeepSeekProvider:
                 {
                     "role": "user",
                     "content": _document_prompt(document, repair_feedback)
-                    + "\nReturn one JSON object matching this JSON Schema exactly:\n"
+                    + "\n只返回一个与下面 JSON Schema 完全匹配的 JSON 对象：\n"
                     + schema,
                 },
             ],
@@ -114,7 +114,7 @@ class DeepSeekProvider:
         )
         content = response.choices[0].message.content
         if not content:
-            raise ExtractionError("DeepSeek returned empty content")
+            raise ExtractionError("DeepSeek 返回了空内容")
         if response.usage:
             self.last_usage = {
                 "input_tokens": int(response.usage.prompt_tokens or 0),
@@ -188,7 +188,7 @@ class HeuristicProvider:
             "字节跳动",
         ]
         entities = [
-            Entity(name=entity, entity_type="company", normalized_name=entity.casefold(), role="named in source metadata")
+            Entity(name=entity, entity_type="company", normalized_name=entity.casefold(), role="出现在来源元数据中")
             for entity in known_entities
             if entity.lower() in text
         ]
@@ -199,15 +199,15 @@ class HeuristicProvider:
             field="title",
         )
         fact = KeyFact(
-            statement=f"The source reports: {document.normalized_title}",
+            statement=f"来源报道：{document.normalized_title}",
             subject=entities[0].name if entities else document.source_name,
-            predicate="reports",
+            predicate="报道",
             object=document.normalized_title,
             confidence=0.72 if document.usable_characters >= 100 else 0.55,
             evidence=[evidence],
         )
         claim = Claim(
-            statement=f"The source reports: {document.normalized_title}",
+            statement=f"来源报道：{document.normalized_title}",
             claim_type="fact",
             confidence=fact.confidence,
             evidence=[evidence],
@@ -215,7 +215,7 @@ class HeuristicProvider:
         return InsightPayload(
             is_ai_related=document.is_ai_candidate,
             relevance_score=relevance if document.is_ai_candidate else 20,
-            relevance_reason="Matched configured AI taxonomy; offline mode uses conservative rule-based classification.",
+            relevance_reason="内容匹配配置中的 AI 分类规则；离线模式采用保守的规则分类。",
             event_type=event_type,
             primary_topic=topic,
             secondary_topics=[],
@@ -223,14 +223,14 @@ class HeuristicProvider:
             key_facts=[fact],
             claims=[claim],
             impact=ImpactAssessment(
-                technical="Potential technical significance requires review of the linked source.",
-                application="Application effects are not established by the metadata alone.",
-                policy="No policy effect is asserted without explicit source evidence.",
-                capital="No capital-market conclusion is asserted from this record alone.",
+                technical="潜在技术意义仍需结合链接中的来源内容复核。",
+                application="仅凭元数据无法确认应用层影响。",
+                policy="没有明确来源证据时，不对政策影响作出判断。",
+                capital="不根据这一条记录单独得出资本市场结论。",
             ),
-            impact_summary="Potential AI-industry relevance; confirm details against the cited source before acting.",
-            risks=["Evidence is limited to source metadata and a short summary."],
-            opportunities=["Monitor follow-up primary-source evidence if the event affects the tracked topic."],
+            impact_summary="该记录可能与 AI 行业有关；采取行动前，应根据引用来源复核细节。",
+            risks=["当前证据仅限来源元数据和短摘要。"],
+            opportunities=["如果事件涉及跟踪主题，可以继续关注后续一手来源证据。"],
             time_horizon="near_term",
             geographic_scope=[],
             confidence=fact.confidence,
@@ -283,8 +283,8 @@ class ProviderRouter:
                     )
                 except Exception as exc:
                     repair_feedback = f"{type(exc).__name__}: {exc}"
-                    failures.append(f"{provider.name} attempt {attempt + 1}: {repair_feedback}")
-        raise ExtractionError("All providers failed: " + " | ".join(failures))
+                    failures.append(f"{provider.name} 第 {attempt + 1} 次尝试：{repair_feedback}")
+        raise ExtractionError("所有提供方均失败：" + " | ".join(failures))
 
 
 def extract_documents(
@@ -299,5 +299,5 @@ def extract_documents(
             records.append(record)
             errors.extend([f"{document.document_id}: {failure}" for failure in failures])
         except Exception as exc:
-            errors.append(f"{document.document_id}: terminal extraction failure: {type(exc).__name__}: {exc}")
+            errors.append(f"{document.document_id}：抽取最终失败：{type(exc).__name__}: {exc}")
     return records, errors

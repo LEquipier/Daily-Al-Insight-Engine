@@ -1,58 +1,58 @@
-# Free Interface and Data Policy
+# 免费接口与数据政策
 
-## Admission Test
+## 接入检查
 
-Before adding any external dependency, verify its current official documentation and answer all of these questions:
+新增任何外部依赖前，必须核对它当前的官方文档，并回答以下问题：
 
-1. Is normal MVP use free without a credit card, paid subscription, or expiring trial?
-2. Does the source permit the intended automated or manual access?
-3. Are required fields available without scraping protected full text?
-4. Are rate limits compatible with a daily 15–20 item report?
-5. Can an offline fixture reproduce tests and report rendering?
-6. Can failures be isolated without blocking the full pipeline?
+1. 正常使用是否无需信用卡、付费订阅或限时试用？
+2. 来源是否允许计划中的自动或人工访问方式？
+3. 所需字段能否在不抓取受保护全文的情况下获得？
+4. 速率限制是否能够支持每天 15–20 条信息的报告？
+5. 离线样例能否重现测试和报告渲染？
+6. 单个来源失败时，能否与完整管道隔离？
 
-Reject the source if any answer is no or materially uncertain. Record the review date, official terms/docs URL, access method, limits, content basis, and fallback in `config/sources.yaml` or source documentation.
+如果任一答案是否定的，或存在实质性不确定，就不接入该来源。评估日期、官方条款或文档 URL、访问方式、限制、内容依据和回退方案要记录在 `config/sources.yaml` 或数据源说明中。
 
-## Approved MVP Sources
+## 当前允许使用的来源
 
-Use these as the initial free source set, subject to periodic re-verification:
+以下来源构成最初的免费数据集合，但仍需定期重新确认：
 
-| Source | Role | Access | Notes |
+| 来源 | 作用 | 访问方式 | 使用说明 |
 |---|---|---|---|
-| arXiv API | Research signals | Public Atom API | Cache daily results and space requests by at least three seconds |
-| GitHub Releases | Open-source release facts | Public REST API | Prefer unauthenticated access within limits; an optional free token may raise limits |
-| Google Blog RSS | Official product/company facts | Public RSS | Filter broad feed through configured AI taxonomy |
-| TechCrunch RSS | English industry/media context | Public RSS | Store source-provided summary and short evidence, not full article text |
-| The Verge Atom | English product/policy context | Public Atom | Store source-provided summary and short evidence |
-| Hacker News API | Community attention | Public Firebase API | Treat score/comments as attention, never as factual corroboration by themselves |
-| Manual Chinese snapshot | Chinese coverage | Audited JSONL import | Use source URL, title, time, author, short summary, collection time, and rights note |
+| arXiv API | 研究信号 | 公开 Atom API | 缓存每日结果，连续请求至少间隔三秒 |
+| GitHub Releases | 开源发布事实 | 公开 REST API | 优先在限额内匿名访问；可选免费令牌只用于提高限额 |
+| Google Blog RSS | 官方产品与公司事实 | 公开 RSS | 使用配置的 AI 分类体系过滤综合 feed |
+| TechCrunch RSS | 英文行业与媒体背景 | 公开 RSS | 只保存来源摘要和短证据，不保存文章全文 |
+| The Verge Atom | 英文产品与政策背景 | 公开 Atom | 只保存来源摘要和短证据 |
+| Hacker News API | 社区关注度 | 公开 Firebase API | 分数与评论只能作为关注度，不能单独作为事实佐证 |
+| 人工中文快照 | 中文覆盖 | 经过检查的 JSONL 导入 | 保存来源 URL、标题、时间、作者、短摘要、采集时间和权利说明 |
 
-For manual Chinese coverage, prefer public pages from established AI media such as 机器之心 or 量子位. Do not bypass blocked or retired feeds; record the manual method transparently.
+人工中文覆盖优先选用机器之心、量子位等成熟 AI 媒体的公开页面。不能绕过已经阻止访问或停止服务的 feed，人工获取方式也必须如实记录。
 
-## Conditional Source
+## 条件性来源
 
-Treat GDELT DOC 2.0 as optional discovery only. Keep it disabled by default because shared environments can receive persistent rate-limit responses and its article list does not guarantee a usable summary. Cache responses, serialize calls, and never make it necessary for the committed example.
+GDELT DOC 2.0 只能作为可选发现来源，默认关闭。共享环境可能持续遭遇速率限制，而且文章列表不保证提供可用摘要。若启用，应缓存响应、串行调用，并确保仓库固定示例不依赖它。
 
-## Disallowed MVP Dependencies
+## 不允许作为依赖的来源
 
-- NewsAPI free developer access: delayed, development-only, and no full content.
-- X API: usage-billed access.
-- Paid Reddit, enterprise news, market-data, or social-listening products.
-- Google News endpoints without a documented supported API contract.
-- Any service that requires a billing method, promotional credit, expiring trial, or paid upgrade for the documented workflow.
-- Any scraper that bypasses a login, paywall, anti-bot response, CAPTCHA, or explicit access restriction.
+- NewsAPI 免费开发接口：数据延迟、仅限开发，而且不提供完整内容。
+- X API：按使用量计费。
+- 付费 Reddit、企业新闻、行情数据或社交聆听产品。
+- 没有官方支持 API 合同的 Google News 端点。
+- 要求支付方式、促销额度、限时试用，或必须升级付费方案才能完成文档流程的服务。
+- 绕过登录、付费墙、反爬响应、CAPTCHA 或明确访问限制的抓取器。
 
-## Free AI Execution
+## 免费 AI 执行路径
 
-- Prefer a local open model through a local interface such as Ollama or llama.cpp when AI inference is part of the runnable project.
-- Keep the provider behind an adapter and make structured output validation provider-independent.
-- Allow an optional remote free tier only after documenting that no billing method is required and after providing equivalent offline fixtures.
-- Never run default tests against a remote model.
-- Commit validated example structured data and reports so reviewers can inspect and render the project with zero API spend.
+- 运行项目需要 AI 推理时，优先通过 Ollama、llama.cpp 等本地接口使用开放模型。
+- 模型提供方必须位于适配器后面，结构化输出校验不能依赖特定提供方。
+- 只有在确认不要求支付方式，并提供等价离线样例后，才允许增加可选的远程免费额度。
+- 默认测试绝不能调用远程模型。
+- 仓库中应保留经过验证的结构化数据和报告，使使用者无需消耗 API 额度也能阅读与渲染完整项目。
 
-## Content Rights
+## 内容权利
 
-- Store arXiv abstracts, public release notes, source-provided RSS summaries, and manually written short summaries with provenance.
-- Store only short evidence spans required to support claims.
-- Link to original articles and retain rights notes.
-- Do not redistribute full copyrighted media articles merely because a feed exposes a full-content field.
+- 可以保存 arXiv 摘要、公开发布说明、来源提供的 RSS 摘要，以及带来源信息的人工短摘要。
+- 只保存支持声明所必需的短证据片段。
+- 链接到原始文章并保留权利说明。
+- 即使 feed 暴露了完整内容字段，也不能因此再分发受版权保护的媒体全文。

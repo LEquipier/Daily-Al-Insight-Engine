@@ -109,28 +109,28 @@ def select_window_for_extraction(
 
 
 def audit_live_coverage(documents: Sequence[NormalizedDocument], settings: Settings) -> List[str]:
-    """Return explicit warnings for live-output coverage targets that were missed."""
+    """返回在线结果中没有达到覆盖目标的明确提示。"""
 
     warnings: List[str] = []
     count = len(documents)
     record_target = min(TARGET_LIVE_RECORDS, settings.max_extraction_documents)
     if count < record_target:
         warnings.append(
-            f"Coverage warning: {count} validated AI-related records are below the {record_target}-record target."
+            f"覆盖提示：当前有 {count} 条已验证的 AI 相关记录，低于 {record_target} 条目标。"
         )
 
     chinese_count = sum(item.detected_language in ("zh", "mixed") for item in documents)
     chinese_share = chinese_count / count if count else 0.0
     if chinese_share < settings.min_chinese_share:
         warnings.append(
-            f"Coverage warning: Chinese-language share is {chinese_share:.1%}, below the configured "
-            f"{settings.min_chinese_share:.1%} target."
+            f"覆盖提示：中文记录占比为 {chinese_share:.1%}，低于配置的 "
+            f"{settings.min_chinese_share:.1%} 目标。"
         )
 
     source_type_count = len({item.source_kind for item in documents})
     if source_type_count < TARGET_SOURCE_TYPES:
         warnings.append(
-            f"Coverage warning: source type count is {source_type_count}, below the {TARGET_SOURCE_TYPES}-type target."
+            f"覆盖提示：当前包含 {source_type_count} 种来源类型，低于 {TARGET_SOURCE_TYPES} 种目标。"
         )
 
     domain_counts: dict[str, int] = {}
@@ -142,8 +142,8 @@ def audit_live_coverage(documents: Sequence[NormalizedDocument], settings: Setti
         max_share = max_count / count
         if max_share > settings.max_domain_share:
             warnings.append(
-                f"Coverage warning: maximum domain share is {max_share:.1%} ({max_domain}), above the configured "
-                f"{settings.max_domain_share:.1%} cap."
+                f"覆盖提示：单域名最高占比为 {max_share:.1%}（{max_domain}），高于配置的 "
+                f"{settings.max_domain_share:.1%} 上限。"
             )
     return warnings
 
@@ -168,7 +168,7 @@ def run_pipeline(
         status="running",
         offline=offline,
         provider_order=["heuristic"] if offline else settings.llm_provider_order,
-        prompt_version="extract_v1",
+        prompt_version="extract_v2_zh",
         reporting_window_start=window_start,
         reporting_window_end=window_end,
         configuration_sha256=_configuration_hash(settings),
@@ -277,21 +277,22 @@ def run_pipeline(
         manifest.stage_counts["ai_related"] = len(ai_related_documents)
         coverage_warnings = [] if offline else audit_live_coverage(ai_related_documents, settings)
         quality_notes = [
-            f"Collected {len(raw_documents)} records; {candidates} passed deterministic AI candidate filtering.",
-            f"Retained {len(normalized) - duplicates} duplicate-group representatives and {duplicates} traceable duplicates.",
-            f"Structured {len(insights)} records; {len(ai_related_documents)} were validated as AI-related; "
-            f"{heuristic_count} used the offline rule-based provider.",
+            f"共采集 {len(raw_documents)} 条记录，其中 {candidates} 条通过确定性的 AI 候选过滤。",
+            f"保留 {len(normalized) - duplicates} 个重复组代表记录和 {duplicates} 条可追溯的重复记录。",
+            f"结构化处理 {len(insights)} 条记录，其中 {len(ai_related_documents)} 条验证为 AI 相关；"
+            f"{heuristic_count} 条使用离线规则提供方。",
             (
-                f"The extraction window expanded by up to 48 hours because {daily_eligible_count} eligible daily "
-                f"records were below the {min(MIN_DAILY_ELIGIBLE_RECORDS, settings.max_extraction_documents)}-record threshold."
+                f"当日只有 {daily_eligible_count} 条记录符合抽取条件，低于 "
+                f"{min(MIN_DAILY_ELIGIBLE_RECORDS, settings.max_extraction_documents)} 条门槛，"
+                "因此抽取窗口最多向前扩展 48 小时。"
                 if manifest.expanded_window
-                else f"The calendar-day window supplied {daily_eligible_count} eligible records and met the "
-                f"{min(MIN_DAILY_ELIGIBLE_RECORDS, settings.max_extraction_documents)}-record expansion threshold."
+                else f"当前自然日有 {daily_eligible_count} 条记录符合抽取条件，达到 "
+                f"{min(MIN_DAILY_ELIGIBLE_RECORDS, settings.max_extraction_documents)} 条扩窗门槛。"
             ),
         ]
         if offline:
             quality_notes.append(
-                "This committed offline run uses synthetic fixture records and demonstrates pipeline behavior, not current real-world news."
+                "本次离线运行使用合成样例记录，用来展示管道行为，不代表当前真实新闻。"
             )
         quality_notes.extend(coverage_warnings)
         quality_notes.extend(errors)

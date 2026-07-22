@@ -83,7 +83,7 @@ def analyze(
         run_id="manual-analysis",
         documents=read_jsonl(normalized_path, NormalizedDocument),
         insights=read_jsonl(insights_path, InsightRecord),
-        data_quality_notes=["Report assembled through the manual analyze command."],
+        data_quality_notes=["本报告通过手动分析命令组装。"],
     )
     validate_against_schema("daily_report", report)
     path = output or REPO_ROOT / "data" / "reports" / "latest.json"

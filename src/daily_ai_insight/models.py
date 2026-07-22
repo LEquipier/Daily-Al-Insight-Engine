@@ -143,7 +143,7 @@ class InsightRecord(InsightPayload):
     extracted_at: datetime
     provider: str
     model: str
-    prompt_version: str = "extract_v1"
+    prompt_version: str = "extract_v2_zh"
     validation_status: Literal["valid", "repaired", "heuristic"]
     quality_flags: List[str] = Field(default_factory=list)
     provider_usage: Dict[str, int] = Field(default_factory=dict)

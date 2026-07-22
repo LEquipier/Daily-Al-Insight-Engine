@@ -1,8 +1,8 @@
-# Repository Architecture
+# 仓库架构约定
 
-## Required Layout
+## 必需的目录布局
 
-Use this layout unless an approved migration updates this reference and the README in the same change:
+除非经过确认的迁移在同一次改动中更新本文档与 README，否则使用以下布局：
 
 ```text
 config/
@@ -30,56 +30,56 @@ tests/
   fixtures/
 ```
 
-Keep generated caches, credentials, virtual environments, and transient logs out of version control. Commit a small, legally safe raw fixture set and at least one complete example output.
+生成缓存、凭据、虚拟环境和临时日志不能进入版本控制。仓库中应保留一小组在权利边界上安全的原始离线样例，以及至少一套完整输出。
 
-## Dependency Direction
+## 依赖方向
 
-Keep dependencies pointed in one direction:
+依赖只能沿一个方向流动：
 
 ```text
-configuration + schemas
-          ↓
-collectors → domain models → pipeline stages → reporting → CLI
-                    ↓              ↓             ↓
-                 validation      events       visualizations
+配置 + Schema
+      ↓
+采集器 → 领域模型 → 管道阶段 → 报告渲染 → CLI
+              ↓          ↓           ↓
+             校验       事件       可视化
 ```
 
-- Keep collectors independent from reporting and model analysis.
-- Keep domain models independent from network clients and templates.
-- Keep each pipeline stage callable and testable in isolation.
-- Keep report rendering free of network access and external model calls.
-- Keep visualization inputs limited to validated report or event data.
-- Keep the CLI thin: parse arguments, call stage services, and return explicit exit codes.
-- Avoid circular imports and stage-to-stage hidden global state.
+- 采集器应独立于报告渲染和模型分析。
+- 领域模型应独立于网络客户端和模板。
+- 每个管道阶段都应能够单独调用和测试。
+- 报告渲染不能访问网络或外部模型。
+- 可视化输入只能来自已验证的报告或事件数据。
+- CLI 应保持轻量：解析参数、调用阶段服务并返回明确退出码。
+- 避免循环导入和阶段之间隐藏的全局状态。
 
-## Configuration and Reproducibility
+## 配置与可复现性
 
-- Register sources in `config/sources.yaml`; do not hide source URLs or limits in collector code.
-- Register event and topic enums in `config/taxonomy.yaml` and keep them aligned with schemas.
-- Store prompts as versioned files under `prompts/`; do not bury long prompts in business logic.
-- Store JSON Schemas under `schemas/` with explicit versions.
-- Use UTC internally. Make the report timezone and window explicit configuration.
-- Use stable IDs derived from source-native IDs or canonical URLs and hashes.
-- Write a run manifest beside each report so a reviewer can reconstruct the inputs and configuration.
+- 来源统一登记在 `config/sources.yaml`，不能把来源 URL 或限制隐藏在采集器代码中。
+- 事件和主题枚举统一登记在 `config/taxonomy.yaml`，并与 Schema 保持一致。
+- 提示词以带版本文件的形式保存在 `prompts/`，不能把长提示词埋入业务逻辑。
+- JSON Schema 以明确版本保存在 `schemas/`。
+- 内部统一使用 UTC，报告时区和窗口必须是显式配置。
+- 稳定 ID 应从来源原生 ID、规范 URL 或哈希生成。
+- 每份报告旁边都要写入运行清单，使使用者能够重建输入和配置。
 
-## Command Surface
+## 命令入口
 
-Provide one composable CLI with independently runnable stages:
+提供一个可组合的 CLI，各阶段能够独立运行：
 
-- `collect`: fetch free sources and import manual records.
-- `normalize`: clean, normalize, and deduplicate.
-- `extract`: perform structured extraction.
-- `analyze`: validate, cluster, score, and build report data.
-- `render`: produce Markdown and self-contained HTML without network access.
-- `run`: execute the full pipeline with explicit window and timezone.
-- `doctor`: report configuration, free-source reachability, fixture availability, schema versions, and optional model availability without exposing secrets.
+- `collect`：获取免费来源并导入人工记录。
+- `normalize`：清洗、规范化和去重。
+- `extract`：执行结构化抽取。
+- `analyze`：校验、聚类、评分并生成报告数据。
+- `render`：在不访问网络的前提下生成 Markdown 和自包含 HTML。
+- `run`：使用明确的时间窗口与时区执行完整管道。
+- `doctor`：在不暴露密钥的前提下，报告配置、免费来源连通性、离线样例可用性、Schema 版本和可选模型状态。
 
-Support stable machine-readable output for automation. Make offline fixture mode a first-class path.
+为自动化提供稳定的机器可读输出，并把离线样例模式作为正式运行路径。
 
-## Change Rules
+## 改动规则
 
-- Add a collector only behind the common collector contract and fixture-backed contract tests.
-- Add a structured field only by updating the domain model, JSON Schema, fixtures, validation, tests, report behavior, and README.
-- Change scoring only with documented weights, boundary tests, and an updated methodology section in generated reports.
-- Change a chart only when it clarifies a real relationship; verify the chart values against source JSON.
-- Avoid databases, queues, schedulers, web frameworks, and vector stores until the transparent file pipeline is demonstrably insufficient.
+- 新采集器必须实现公共采集合同，并具备由离线样例支持的合同测试。
+- 新增结构化字段时，必须同步更新领域模型、JSON Schema、样例、校验、测试、报告行为和 README。
+- 修改评分逻辑时，必须记录权重、增加边界测试，并更新生成报告中的方法说明。
+- 只有图表能够解释真实关系时才修改或增加图表，同时要用来源 JSON 核对图表数值。
+- 在透明文件管道明显无法满足需求前，不引入数据库、队列、调度器、Web 框架或向量存储。

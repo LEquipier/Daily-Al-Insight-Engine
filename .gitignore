@@ -21,4 +21,5 @@ data/events/*.json
 data/reports/*.json
 data/reports/*.md
 data/reports/*.html
+data/reports/*/
 !data/**/.gitkeep

@@ -95,7 +95,7 @@ def test_live_coverage_warnings_explain_every_missed_target() -> None:
     warnings = audit_live_coverage(documents, load_settings())
 
     assert len(warnings) == 4
-    assert any("15-record target" in item for item in warnings)
-    assert any("Chinese-language share" in item for item in warnings)
-    assert any("source type count" in item for item in warnings)
-    assert any("maximum domain share" in item for item in warnings)
+    assert any("低于 15 条目标" in item for item in warnings)
+    assert any("中文记录占比" in item for item in warnings)
+    assert any("来源类型" in item for item in warnings)
+    assert any("单域名最高占比" in item for item in warnings)

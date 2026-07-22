@@ -1,83 +1,83 @@
-# Quality Gates
+# 质量门槛
 
-## Data Quality
+## 数据质量
 
-- Produce 15–20 final AI-related records for the committed example unless the README documents a smaller fixture-only run.
-- Target 25–40% Chinese-language coverage and at least three source types.
-- Cap a single domain at 30% of final records unless the report visibly declares degraded coverage.
-- Require title, source, URL, and publication time completeness of at least 95% for daily-ranked records.
-- Reject exact URL duplicates and obvious duplicate events from final counts.
-- Exclude inaccessible, paywalled-without-summary, or metadata-only items from deep analysis.
+- 固定示例应产生 15–20 条最终 AI 相关记录；只有纯离线小样例可以在 README 中说明更小规模。
+- 中文覆盖目标为 25–40%，来源类型至少三种。
+- 单一域名占最终记录的比例不超过 30%；超过时必须在报告中明确说明覆盖下降。
+- 参与每日排名的记录中，标题、来源、URL 和发布时间完整率至少为 95%。
+- 最终计数中不能包含完全相同的 URL 或明显重复事件。
+- 无法访问、只有付费墙且无摘要，或仅有元数据的记录不能进入深度分析。
 
-## Schema and Evidence
+## Schema 与证据
 
-- Require 100% JSON Schema validity for artifacts consumed downstream.
-- Require 100% citation coverage for top events and trend claims.
-- Target at least 90% direct evidence coverage for extracted factual claims.
-- Verify evidence spans against the normalized source text.
-- Mark unsupported, disputed, or single-source conclusions instead of smoothing them into certainty.
-- Require at least two independent events for a trend; label anything weaker `weak_signal`.
+- 下游使用的结构化产物必须 100% 通过 JSON Schema 校验。
+- 重要事件和趋势声明必须 100% 带引用。
+- 抽取事实的直接证据覆盖率目标至少为 90%。
+- 证据片段必须能在规范化来源文本中逐字匹配。
+- 不受支持、有争议或只有单一来源的结论要明确标记，不能被平滑成确定事实。
+- 趋势至少需要两个独立事件支持；更弱的信号标记为 `weak_signal`。
 
-## Scoring
+## 评分
 
-Keep event ranking deterministic and documented. Default to these transparent dimensions unless the repository intentionally versions a replacement:
+事件排名保持确定性并有完整说明。除非仓库有意引入带版本的新公式，默认使用以下透明维度：
 
-- Impact: 30%.
-- AI relevance: 25%.
-- Source authority: 15%.
-- Independent corroboration: 15%.
-- Recency: 10%.
-- Community attention: 5%.
+- 影响：30%。
+- AI 相关度：25%。
+- 来源权威性：15%。
+- 独立佐证：15%。
+- 时效性：10%。
+- 社区关注度：5%。
 
-Test score boundaries, missing optional signals, ties, and ordering stability. Do not let missing community metrics penalize a primary-source research event below a fixed neutral default.
+测试评分边界、缺失可选信号、并列和排序稳定性。社区指标缺失时采用固定中性值，不能因此让一手研究来源受到额外惩罚。
 
-## Tests
+## 测试
 
-Maintain:
+持续维护：
 
-- Unit tests for URL canonicalization, Unicode/text cleaning, timestamp conversion, language handling, hashes, fuzzy dedupe boundaries, scoring, and evidence matching.
-- JSON Schema tests with valid and invalid fixtures for every artifact type.
-- Collector contract tests using frozen local fixtures; do not require live network access in the default test suite.
-- Integration tests for each adjacent pair of stages.
-- One offline end-to-end test from committed raw fixtures through report rendering.
-- Report tests for citation presence, totals, source links, empty/degraded states, and deterministic rendering.
-- Visualization tests that compare plotted values with report-data JSON and verify labels and empty states.
+- URL 规范化、Unicode 与文本清洗、时间转换、语言处理、哈希、模糊去重边界、评分和证据匹配的单元测试。
+- 每类产物都使用有效与无效样例进行 JSON Schema 测试。
+- 采集器合同测试使用冻结的本地样例；默认测试套件不需要实时网络。
+- 每两个相邻阶段之间都具备集成测试。
+- 至少一个从已提交原始样例到报告渲染的离线端到端测试。
+- 报告测试覆盖引用、总数、来源链接、空状态与降级状态，以及确定性渲染。
+- 可视化测试将绘图值与报告数据 JSON 对照，并检查标签和空状态。
 
-Keep live network smoke tests opt-in and non-destructive. Never make tests depend on a paid API or remote model quota.
+实时网络冒烟测试只能按需启用，而且不得产生破坏性影响。测试不能依赖付费 API 或远程模型额度。
 
-## Report and Visualization Review
+## 报告与可视化检查
 
-- Render Markdown and a self-contained HTML report from validated JSON.
-- Prefer category distributions, source/topic heatmaps, event impact-versus-attention plots, and score breakdowns when supported by the data.
-- Avoid word clouds and decorative charts that do not answer an analytical question.
-- Ensure charts use accessible labels, readable colors, tooltips or data tables where useful, and clear no-data states.
-- Check that every displayed count, rank, score, and label matches the structured artifact.
+- 从已验证 JSON 渲染 Markdown 和自包含 HTML 报告。
+- 数据支持时，优先使用类别分布、来源与主题关系、事件影响与关注度散点图或评分拆解图。
+- 避免使用不能回答分析问题的词云和装饰性图表。
+- 图表应具有易读标签、可区分的颜色、按需提供的提示或数据表，以及明确的无数据状态。
+- 每个展示的数量、排名、分数和标签都必须与结构化产物一致。
 
-## README Contract
+## README 约定
 
-Create the root README during initial implementation and update it in the same change whenever behavior changes. Include:
+项目初次实现时创建根 README；行为变化时在同一次改动中同步更新。README 应包括：
 
-1. Purpose and MVP scope.
-2. Architecture and stage diagram.
-3. Free data sources, selection rationale, fields, rate limits, and known failures.
-4. Installation using free/open-source dependencies.
-5. Configuration with no secret values.
-6. Commands for each stage, full run, doctor, offline fixtures, tests, and rendering.
-7. Data contracts and output directory descriptions.
-8. AI usage, prompt stages, JSON Schema validation, repair/quarantine behavior, and prompt-injection defenses.
-9. Evidence, clustering, scoring, trend, risk, and opportunity methodology.
-10. Visualization description and how to open the HTML output.
-11. Reproducibility, licensing/rights notes, limitations, and future work.
+1. 系统目的与当前版本边界。
+2. 架构与阶段图。
+3. 免费数据源、选择理由、字段、速率限制和已知故障。
+4. 使用免费开源依赖的安装方式。
+5. 不包含真实密钥的配置方式。
+6. 每个阶段、完整运行、环境诊断、离线样例、测试和渲染命令。
+7. 数据合同与输出目录说明。
+8. AI 使用位置、提示词阶段、JSON Schema 校验、修复与隔离行为，以及提示词注入防护。
+9. 证据、聚类、评分、趋势、风险和机会分析方法。
+10. 可视化说明和 HTML 打开方式。
+11. 可复现性、许可与内容权利、限制和后续方向。
 
-Verify every documented command. Do not document features, sources, or outputs that do not exist.
+验证每一条文档命令，不记录尚不存在的功能、来源或输出。
 
-## Completion Report
+## 工作交接说明
 
-At handoff, state:
+交接时说明：
 
-- Pipeline stages changed.
-- Schemas and artifacts changed.
-- Free sources added or removed and why.
-- Tests and rendering checks run.
-- Example outputs produced.
-- Known source, model, data, or coverage limitations.
+- 哪些管道阶段发生变化。
+- 哪些 Schema 和产物发生变化。
+- 增加或移除了哪些免费来源，以及原因。
+- 运行了哪些测试和渲染检查。
+- 生成了哪些示例输出。
+- 仍存在哪些来源、模型、数据或覆盖限制。

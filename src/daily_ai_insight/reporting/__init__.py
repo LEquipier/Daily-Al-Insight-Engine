@@ -12,6 +12,20 @@ from ..io import validate_against_schema, write_json
 from ..models import DailyReport
 
 
+TOPIC_LABELS = {
+    "foundation_models": "基础模型",
+    "agents": "智能体",
+    "developer_tools": "开发工具",
+    "enterprise_ai": "企业 AI",
+    "robotics": "机器人",
+    "safety_security": "安全与防护",
+    "policy": "政策",
+    "research": "研究",
+    "hardware": "硬件",
+    "capital": "资本",
+}
+
+
 def _event_views(report: DailyReport) -> List[Dict[str, Any]]:
     citation_by_document = {item.document_id: item.number for item in report.citations}
     views: List[Dict[str, Any]] = []
@@ -63,11 +77,11 @@ def _chart(report: DailyReport) -> str:
     figure = make_subplots(
         rows=1,
         cols=2,
-        subplot_titles=("Events by topic", "Importance vs. attention"),
+        subplot_titles=("各主题事件数量", "事件重要性与关注度"),
         specs=[[{"type": "bar"}, {"type": "scatter"}]],
     )
     figure.add_trace(
-        go.Bar(x=[key.replace("_", " ") for key in topics], y=list(topics.values()), marker_color="#3157d5"),
+        go.Bar(x=[TOPIC_LABELS.get(key, key.replace("_", " ")) for key in topics], y=list(topics.values()), marker_color="#3157d5"),
         row=1,
         col=1,
     )
@@ -79,7 +93,7 @@ def _chart(report: DailyReport) -> str:
             text=[point.title[:28] for point in points],
             textposition="top center",
             marker={"size": 13, "color": [point.authority for point in points], "colorscale": "Blues"},
-            hovertemplate="%{text}<br>attention=%{x:.1f}<br>importance=%{y:.1f}<extra></extra>",
+            hovertemplate="%{text}<br>关注度=%{x:.1f}<br>重要性=%{y:.1f}<extra></extra>",
         ),
         row=1,
         col=2,
@@ -94,7 +108,7 @@ def _chart(report: DailyReport) -> str:
     )
     figure.update_yaxes(gridcolor="#e5e7eb")
     if not points:
-        figure.add_annotation(text="No validated events for this reporting window", x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False)
+        figure.add_annotation(text="当前报告窗口没有通过验证的事件", x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False)
     return figure.to_html(
         full_html=False,
         include_plotlyjs="inline",

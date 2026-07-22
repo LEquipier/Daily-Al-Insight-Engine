@@ -2,39 +2,38 @@
 
 ## 设计目标
 
-系统首先追求可审计和可复现，其次才是模型能力。原始事实、清洗结果、模型派生字段、事件判断和展示产物必须物理分层，任何阶段均不可静默覆盖输入。
+系统首先追求可追溯和可复现，其次才是模型能力。原始事实、清洗结果、模型派生字段、事件判断和展示产物必须物理分层，任何阶段都不能静默覆盖输入。
 
 ## 阶段边界
 
 | 阶段 | 输入 | 输出 | 失败策略 |
 |---|---|---|---|
-| Ingest | 配置源/API/手工 JSONL | `RawDocument` JSONL | 单源隔离，保留错误 |
-| Normalize | raw JSONL | `NormalizedDocument` JSONL | Schema 失败终止，不修改 raw |
-| Deduplicate | normalized records | 重复组与代表标志 | 保留所有成员 |
-| Extract | 单个代表文档 | `InsightRecord` JSONL | 修复一次、提供方切换、quarantine |
-| Analyze | validated normalized + insight | `EventCluster` 与 `DailyReport` | 确定性聚类/评分 |
-| Render | validated report JSON | JSON/Markdown/HTML | 不访问网络或模型 |
+| 采集 | 配置源、API、人工 JSONL | `RawDocument` JSONL | 单个来源独立隔离，保留错误记录 |
+| 规范化 | 原始 JSONL | `NormalizedDocument` JSONL | Schema 校验失败则终止，不修改原始数据 |
+| 去重 | 规范化记录 | 重复组与代表记录标志 | 保留所有成员及其关系 |
+| 抽取 | 单个代表文档 | `InsightRecord` JSONL | 最多修复一次，随后切换提供方或进入隔离区 |
+| 分析 | 已验证的规范化记录与洞察 | `EventCluster` 与 `DailyReport` | 使用确定性的聚类与评分逻辑 |
+| 渲染 | 已验证的报告 JSON | JSON、Markdown、HTML | 不访问网络或模型 |
 
-CLI 仅解析参数并调用阶段函数；采集器不依赖报告；模型不依赖网络客户端；可视化只读报告图表数据。运行清单包含配置哈希、Schema/Prompt 版本、窗口、提供方、用量、错误和输出哈希。
+CLI 只负责解析参数并调用阶段函数；采集器不依赖报告；领域模型不依赖网络客户端；可视化只读取报告中的图表数据。运行清单包含配置哈希、Schema 和提示词版本、时间窗口、模型提供方、用量、错误与输出哈希。
 
 ## 关键取舍
 
-1. 文件管道而非数据库：MVP 数据量小，JSONL 更透明、易评审、易 diff。
-2. 单文档抽取而非 corpus one-shot：降低 prompt injection 传播和事实串线风险，也能逐条重试/隔离。
-3. Pydantic + JSON Schema 双层合同：代码内类型安全，仓库外也能验证。
+1. 文件管道而非数据库：当前数据量较小，JSONL 更透明，也更容易比较和复现。
+2. 单文档抽取而非整批语料一次生成：降低提示词注入传播和事实串线风险，也能逐条重试与隔离。
+3. Pydantic + JSON Schema 双层合同：代码内保持类型安全，仓库外也可以独立验证。
 4. 确定性排名：模型只提供结构化信号，最终权重由代码计算。
-5. 模板报告：模型不直接生成最终 prose，来源、排名和图表保持一致。
-6. 离线 fixture 一等公民：测试和审查不依赖网络、账户或模型额度。
+5. 模板化报告：模型不直接生成最终正文，确保来源、排名和图表彼此一致。
+6. 离线样例作为正式路径：测试和演示不依赖网络、账户或模型额度。
 
 ## 时间窗口
 
-内部一律 UTC。报告日由 `REPORT_TIMEZONE` 解释。完整运行先选报告日历日；若合格 AI 代表记录少于 10 条，最多向前扩 48 小时，并在 manifest `expanded_window` 与报告 data quality 中披露。缺失发布时间的记录不参与日报排名。
+内部时间一律使用 UTC，报告日期由 `REPORT_TIMEZONE` 解释。完整运行首先选择报告日对应的自然日；如果合格的 AI 代表记录少于 10 条，最多向前扩展 48 小时，并在运行清单的 `expanded_window` 和报告的数据质量部分说明。缺失发布时间的记录不参与日报排名。
 
 ## 信任边界
 
-- 外部标题、摘要和 release notes 都是不可信文本。
-- 文本不能改变工具、提供方、Schema 或系统提示。
+- 外部标题、摘要和发布说明都视为不可信文本。
+- 外部文本不能改变工具、提供方、Schema 或系统提示词。
 - 事实证据必须在规范化输入中逐字出现。
-- HN 只提供注意力信号，不单独构成事实 corroboration。
-- 风险、机会、趋势判断是 inference，不能覆盖源事实。
-
+- Hacker News 只提供关注度信号，不能单独构成事实佐证。
+- 风险、机会和趋势判断属于分析推断，不能覆盖来源事实。

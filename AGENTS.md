@@ -1,5 +1,5 @@
-# Repository Instructions
+# 仓库工作约定
 
-- Use the repository skill `$daily-ai-insight` at `.agents/skills/daily-ai-insight/SKILL.md` for every planning, implementation, review, data, test, documentation, visualization, and reporting task in this repository.
-- Preserve its staged pipeline, schema validation, evidence gates, tests, README contract, and free-interface/free-data policy.
-- Do not introduce a paid, usage-billed, credit-card-gated, or trial-only API or dataset.
+- 在本仓库进行规划、实现、评审、数据处理、测试、文档、可视化和报告工作时，必须使用 `.agents/skills/daily-ai-insight/SKILL.md` 中的 `$daily-ai-insight` 项目技能。
+- 必须保持该技能规定的阶段式管道、Schema 校验、证据门槛、测试要求、README 约定，以及免费接口与免费数据政策。
+- 不得引入付费方案、按量计费、需要信用卡、仅限试用期的接口或数据集。

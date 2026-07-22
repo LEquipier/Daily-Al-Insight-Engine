@@ -315,7 +315,7 @@
       "type": "string"
     },
     "prompt_version": {
-      "default": "extract_v1",
+      "default": "extract_v2_zh",
       "title": "Prompt Version",
       "type": "string"
     },

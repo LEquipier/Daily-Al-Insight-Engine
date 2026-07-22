@@ -37,6 +37,21 @@ EVENT_IMPACT = {
     "other": 50,
 }
 
+TOPIC_LABELS = {
+    "agents": "智能体",
+    "chips_compute": "芯片与算力",
+    "consumer_ai": "消费级 AI",
+    "developer_tools": "开发工具",
+    "enterprise_ai": "企业 AI",
+    "foundation_models": "基础模型",
+    "multimodal": "多模态",
+    "open_source": "开源生态",
+    "policy": "政策",
+    "research": "研究",
+    "robotics": "机器人",
+    "safety_security": "安全与防护",
+}
+
 
 def _title_similarity(left: str, right: str) -> float:
     normalize = lambda value: re.sub(r"[^a-z0-9\u3400-\u9fff]+", " ", value.lower()).strip()
@@ -132,7 +147,7 @@ def _detect_contradictions(claims: Sequence[Claim]) -> List[str]:
     for left in positive:
         for right in negative:
             if _title_similarity(left, right) >= 0.55:
-                contradictions.append(f"Potential conflict: {left} / {right}")
+                contradictions.append(f"可能存在冲突：{left} / {right}")
     return contradictions[:4]
 
 
@@ -192,11 +207,11 @@ def cluster_events(
                 disputed_facts=[claim for claim in claims if claim.claim_type != "fact"][:6],
                 contradictions=_detect_contradictions(claims),
                 unresolved_questions=(
-                    ["The event has one configured source; seek independent confirmation."]
+                    ["当前事件只有一个配置来源，需要继续寻找独立来源确认。"]
                     if len({item.source_id for item in group_documents}) == 1
                     else []
                 ),
-                background="Built from validated source metadata and short summaries within the configured reporting window.",
+                background="结论来自报告窗口内经过验证的来源元数据和短摘要。",
                 impact=representative_insight.impact,
                 summary=representative_insight.impact_summary,
                 risks=_dedupe_strings((risk for insight in group_insights for risk in insight.risks), limit=6),
@@ -205,8 +220,8 @@ def cluster_events(
                 ),
                 score=_score(group_documents, group_insights, now),
                 score_explanation=(
-                    "impact×30% + relevance×25% + authority×15% + independent corroboration×15% "
-                    "+ recency×10% + attention×5%"
+                    "影响×30% + AI 相关度×25% + 来源权威性×15% + 独立佐证×15% "
+                    "+ 时效性×10% + 关注度×5%"
                 ),
                 confidence=round(sum(item.confidence for item in group_insights) / len(group_insights), 3),
             )
@@ -225,13 +240,17 @@ def build_trends(events: Sequence[EventCluster]) -> List[Trend]:
         status = "corroborated" if len(members) >= 2 else "weak_signal"
         trends.append(
             Trend(
-                name=topic.replace("_", " ").title(),
+                name=TOPIC_LABELS.get(topic, topic.replace("_", " ")),
                 status=status,
                 event_ids=[item.event_id for item in members],
                 evidence=evidence[:6],
                 analysis=(
-                    f"{len(members)} distinct events contribute to this topic; treat the pattern as "
-                    + ("corroborated across events." if status == "corroborated" else "an early signal pending more evidence.")
+                    f"{len(members)} 个独立事件共同支持这一主题；"
+                    + (
+                        "可以把它视为跨事件得到佐证的趋势。"
+                        if status == "corroborated"
+                        else "目前只能视为等待更多证据的早期信号。"
+                    )
                 ),
             )
         )
@@ -268,8 +287,8 @@ def build_report(
     ]
     corroborated = sum(1 for item in trends if item.status == "corroborated")
     summary = (
-        f"The pipeline identified {len(events)} evidence-backed AI events and {corroborated} corroborated topic trends. "
-        "Scores prioritize impact and relevance while retaining source authority, corroboration, recency, and attention as separate signals."
+        f"本次管道识别出 {len(events)} 个具备证据的 AI 事件，以及 {corroborated} 个得到多个事件支持的主题趋势。"
+        "评分优先考虑事件影响和 AI 相关度，同时把来源权威性、交叉佐证、时效性与关注度保留为独立信号。"
     )
     risks = _dedupe_strings((risk for event in events[:5] for risk in event.risks), limit=8)
     opportunities = _dedupe_strings(
@@ -287,18 +306,18 @@ def build_report(
         pipeline_run_id=run_id,
         executive_summary=summary,
         coverage_summary=(
-            f"{len(documents)} normalized records, {len(insights)} validated insight records, "
-            f"{len(events)} ranked events, and {len(citations)} cited source records."
+            f"共处理 {len(documents)} 条规范化记录和 {len(insights)} 条已验证洞察，"
+            f"形成 {len(events)} 个排序事件，并引用 {len(citations)} 条来源记录。"
         ),
         top_events=events[:5],
         trends=trends,
         risks=risks,
         opportunities=opportunities,
         methodology_notes=[
-            "Only configured free news, release, research, community, and manual-input sources are collected.",
-            "Articles are represented by metadata and short source-provided summaries; no paywall bypass or bulk full-text copying is used.",
-            "Importance = impact 30% + relevance 25% + authority 15% + corroboration 15% + recency 10% + attention 5%.",
-            "Risks, opportunities, and trend interpretations are analytical inferences; factual claims retain verbatim evidence spans.",
+            "只采集已经配置的免费新闻、发布、研究、社区和人工输入来源。",
+            "文章以元数据和来源提供的短摘要表示，不绕过付费墙，也不批量复制全文。",
+            "重要性评分 = 影响 30% + AI 相关度 25% + 来源权威性 15% + 交叉佐证 15% + 时效性 10% + 关注度 5%。",
+            "风险、机会与趋势解释属于分析推断；事实声明仍保留逐字证据片段。",
         ],
         data_quality_notes=_dedupe_strings(data_quality_notes, limit=20),
         citations=citations,

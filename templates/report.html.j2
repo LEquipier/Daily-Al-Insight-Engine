@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Daily AI Insight — {{ report.report_date }}</title>
+  <title>AI 舆情分析日报 — {{ report.report_date }}</title>
   <style>
     :root { color-scheme: light; --ink:#172033; --muted:#667085; --line:#e5e7eb; --paper:#fff; --wash:#f5f7fb; --accent:#3157d5; }
     * { box-sizing: border-box; }
@@ -32,49 +32,49 @@
 <body>
 <main>
   <header>
-    <h1>Daily AI Insight</h1>
-    <div class="meta">{{ report.report_date }} · {{ report.timezone }} · run {{ report.pipeline_run_id }}</div>
+    <h1>AI 舆情分析日报</h1>
+    <div class="meta">{{ report.report_date }} · {{ report.timezone }} · 运行编号 {{ report.pipeline_run_id }}</div>
     <p class="lede">{{ report.executive_summary }}</p>
   </header>
 
-  <h2>Top events</h2>
+  <h2>今日重要事件</h2>
   <section class="grid">
   {% for view in event_views %}
     <article class="card">
       <span class="score">{{ "%.1f"|format(view.event.score.total) }}</span>
       <h3>{{ loop.index }}. {{ view.event.title }}</h3>
-      <div class="tags">{{ view.event.event_type }} · {{ view.event.primary_topic }} · {{ view.event.source_count }} source(s)</div>
+      <div class="tags">{{ view.event.event_type }} · {{ view.event.primary_topic }} · {{ view.event.source_count }} 个来源</div>
       <p>{{ view.event.summary }}</p>
-      <p><strong>Background:</strong> {{ view.event.background }}</p>
-      <ul><li><strong>Technical:</strong> {{ view.event.impact.technical }}</li><li><strong>Application:</strong> {{ view.event.impact.application }}</li><li><strong>Policy:</strong> {{ view.event.impact.policy }}</li><li><strong>Capital:</strong> {{ view.event.impact.capital }}</li></ul>
-      <p class="tags">Confidence {{ "%.2f"|format(view.event.confidence) }}</p>
+      <p><strong>背景：</strong> {{ view.event.background }}</p>
+      <ul><li><strong>技术：</strong> {{ view.event.impact.technical }}</li><li><strong>应用：</strong> {{ view.event.impact.application }}</li><li><strong>政策：</strong> {{ view.event.impact.policy }}</li><li><strong>资本：</strong> {{ view.event.impact.capital }}</li></ul>
+      <p class="tags">置信度 {{ "%.2f"|format(view.event.confidence) }}</p>
       {% if view.event.facts %}<ul class="evidence">{% for fact in view.event.facts %}<li>{{ fact.statement }} {% for label in view.fact_citations[loop.index0] %}{{ label }}{% endfor %}</li>{% endfor %}</ul>{% endif %}
-      {% if view.event.contradictions %}<p><strong>Unresolved:</strong> {{ view.event.contradictions|join("; ") }}</p>{% endif %}
-      {% if view.event.unresolved_questions %}<p><strong>Open questions:</strong> {{ view.event.unresolved_questions|join("; ") }}</p>{% endif %}
+      {% if view.event.contradictions %}<p><strong>尚未解决的矛盾：</strong> {{ view.event.contradictions|join("；") }}</p>{% endif %}
+      {% if view.event.unresolved_questions %}<p><strong>待确认问题：</strong> {{ view.event.unresolved_questions|join("；") }}</p>{% endif %}
     </article>
-  {% else %}<div class="panel">No event met the evidence and relevance criteria.</div>{% endfor %}
+  {% else %}<div class="panel">没有事件同时满足证据与相关度条件。</div>{% endfor %}
   </section>
 
-  <h2>Evidence map</h2>
+  <h2>证据与事件关系图</h2>
   <section class="panel">{{ chart_html|safe }}</section>
 
-  <h2>Trend signals</h2>
-  <section class="panel"><ul>{% for view in trend_views %}<li><strong>{{ view.trend.name }}</strong> ({{ view.trend.status }}): {{ view.trend.analysis }} {% for label in view.citation_labels %}{{ label }}{% endfor %}</li>{% else %}<li>No trend signal passed the threshold.</li>{% endfor %}</ul></section>
+  <h2>趋势信号</h2>
+  <section class="panel"><ul>{% for view in trend_views %}<li><strong>{{ view.trend.name }}</strong>（{{ view.trend.status }}）：{{ view.trend.analysis }} {% for label in view.citation_labels %}{{ label }}{% endfor %}</li>{% else %}<li>没有趋势信号达到最低证据门槛。</li>{% endfor %}</ul></section>
 
   <section class="two">
-    <div><h2>Risk inferences</h2><div class="panel"><ul>{% for item in report.risks %}<li>{{ item }}</li>{% else %}<li>No specific risk inference.</li>{% endfor %}</ul></div></div>
-    <div><h2>Opportunity inferences</h2><div class="panel"><ul>{% for item in report.opportunities %}<li>{{ item }}</li>{% else %}<li>No specific opportunity inference.</li>{% endfor %}</ul></div></div>
+    <div><h2>风险提示（分析推断）</h2><div class="panel"><ul>{% for item in report.risks %}<li>{{ item }}</li>{% else %}<li>本次没有生成具体风险推断。</li>{% endfor %}</ul></div></div>
+    <div><h2>机会提示（分析推断）</h2><div class="panel"><ul>{% for item in report.opportunities %}<li>{{ item }}</li>{% else %}<li>本次没有生成具体机会推断。</li>{% endfor %}</ul></div></div>
   </section>
 
-  <h2>Data quality &amp; methodology</h2>
+  <h2>数据质量与分析方法</h2>
   <section class="two">
-    <div class="panel"><ul>{% for item in report.data_quality_notes %}<li>{{ item }}</li>{% else %}<li>No pipeline warning.</li>{% endfor %}</ul></div>
+    <div class="panel"><ul>{% for item in report.data_quality_notes %}<li>{{ item }}</li>{% else %}<li>本次管道没有记录警告。</li>{% endfor %}</ul></div>
     <div class="panel"><ul>{% for item in report.methodology_notes %}<li>{{ item }}</li>{% endfor %}</ul></div>
   </section>
 
-  <h2>Sources</h2>
-  <section class="panel">{% for citation in report.citations %}<div class="source" id="source-{{ citation.number }}">[{{ citation.number }}] <a href="{{ citation.url }}">{{ citation.title }}</a> — {{ citation.source_name }}{% if citation.published_at %}, {{ citation.published_at }}{% endif %}</div>{% else %}No sources cited.{% endfor %}</section>
-  <footer>Generated from validated pipeline artifacts. Analytical inferences should be reviewed before business decisions.</footer>
+  <h2>来源</h2>
+  <section class="panel">{% for citation in report.citations %}<div class="source" id="source-{{ citation.number }}">[{{ citation.number }}] <a href="{{ citation.url }}">{{ citation.title }}</a> — {{ citation.source_name }}{% if citation.published_at %}，{{ citation.published_at }}{% endif %}</div>{% else %}本次报告没有引用来源。{% endfor %}</section>
+  <footer>本报告由已经验证的管道产物生成。将分析推断用于业务决策前，仍应进行人工复核。</footer>
 </main>
 </body>
 </html>
