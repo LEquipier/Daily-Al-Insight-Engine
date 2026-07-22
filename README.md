@@ -2,42 +2,42 @@
 
 > 从免费公开的 AI 新闻、研究、开源发布和中文行业信息中，逐条提取可验证的结构化洞察，生成每日 3–5 个重要事件、趋势判断、风险与机会提示，以及配套可视化。
 
-这套系统围绕一个简单问题展开：面对每天不断更新的 AI 信息，怎样在控制数据成本的同时，把分散的新闻、研究和开源动态整理成一份可追溯、可复现、可以快速阅读的日报。系统没有让模型一次性“写完一切”，而是把采集、清洗、抽取、校验、分析和展示拆成可独立检查的阶段。
+本项目用于将分散的 AI 新闻、研究论文和开源动态整理为可追溯、可复现的结构化日报。系统采用阶段式处理方式，将采集、清洗、抽取、校验、分析和报告生成拆分为可独立运行与检查的模块。
 
-## 一、建议的现场讲解顺序
+## 一、项目概览
 
-如果用于演示，可以沿着“先看结果，再追溯过程，最后解释可信度”的顺序展开。下面是一条约 8–10 分钟的讲解路线。
+项目采用阶段式数据管道处理 AI 行业信息。系统先从免费公开来源采集新闻、论文和开源发布，完成清洗、规范化、候选过滤与去重，再通过 OpenAI 或 DeepSeek 对单篇文档进行结构化抽取。所有模型结果都必须经过 Schema 与证据校验，随后才会进入事件聚类、确定性评分、趋势分析和报告渲染。
 
-| 时间 | 展示内容 | 可以这样讲 |
-|---|---|---|
-| 0–1 分钟 | 本节与系统目标 | “我希望解决的不是信息太少，而是信息很多却难以快速判断哪些值得关注。” |
-| 1–3 分钟 | [完整日报](docs/examples/daily-ai-insight.md)与 [HTML 可视化](docs/examples/daily-ai-insight.html) | “这里先看到最终结果：五个重要事件、趋势、风险和机会都能继续追溯到来源。” |
-| 3–5 分钟 | [原始数据](docs/examples/raw-2026-07-21.jsonl)与[结构化洞察](docs/examples/insights-2026-07-21.jsonl) | “同一条信息从标题和摘要，经过清洗与抽取，变成了可以排序、聚类和校验的数据。” |
-| 5–7 分钟 | [系统架构](docs/architecture.md)与 [Schema 设计](docs/schema-design.md) | “模型只处理单篇文档，所有事实都要带证据；聚类、评分和渲染由确定性代码完成。” |
-| 7–9 分钟 | [运行指南](#十四运行指南)与[测试范围](#十六如何保证结果可信) | “在线模式可以使用 OpenAI，并在需要时切换到 DeepSeek；离线模式不消耗远程接口额度，也能重现完整流程。” |
-| 最后 1 分钟 | [已知限制](#二十已知限制)与[后续方向](#二十一后续演进方向) | “当前方案优先保证透明、可追溯和易于维护，再逐步扩展跨日事件链与人工审核。” |
+核心特性：
 
-整条讲解可以围绕三个问题推进：系统读到了什么、系统为什么得出这些结论、听众怎样复核这些结论。这样既能展示结果，也能自然带出数据管道、AI 使用边界和质量控制。
+- 支持 RSS、Atom、REST API、arXiv 和人工 JSONL 等多类数据源；
+- 保留原始数据、规范化数据、结构化洞察、事件分析和报告产物的完整阶段边界；
+- 每条事实声明都关联来源文档与逐字证据片段；
+- 使用 Pydantic 与 JSON Schema 2020-12 进行结构和语义校验；
+- 支持 OpenAI 主提供方、DeepSeek 备用提供方和离线规则适配器；
+- 使用透明固定权重完成事件排名，不由模型直接决定最终顺序；
+- 输出 JSON、中文 Markdown 和自包含 Plotly HTML；
+- 提供不依赖网络和远程模型额度的离线测试与端到端运行路径。
 
 ## 二、系统能力一览
 
-| 观众关心的问题 | 系统如何回答 | 演示入口 |
+| 功能 | 实现方式 | 相关文件 |
 |---|---|---|
-| 获取 10–20 条近期 AI 信息 | 固定示例精选 20 条，来自 7 个配置源 | [`raw-2026-07-21.jsonl`](docs/examples/raw-2026-07-21.jsonl) |
-| 中英文混合 | 5 条中文 + 15 条英文，中文占 25% | [示例说明](docs/examples/README.md) |
-| 标题、正文/摘要、来源、发布时间 | `RawDocument` 强制保留 title、summary、source、URL、published_at 和 provenance | [`raw_document.schema.json`](schemas/raw_document.schema.json) |
-| 设计结构化 Schema | 7 类版本化 Schema，覆盖 raw、normalized、insight、event、failure、report、manifest | [Schema 设计说明](docs/schema-design.md) |
-| 不能只做 summary | 抽取 entities、facts、claims、event type、topics、impact、risks、opportunities、confidence 和 evidence | [`insights-2026-07-21.jsonl`](docs/examples/insights-2026-07-21.jsonl) |
-| 如何选出 3–5 个主要热点 | 事件聚类后按透明公式排序，输出最重要的五个事件 | [日报 Markdown](docs/examples/daily-ai-insight.md) |
-| 如何说明事件背景与影响 | 每个重要事件都包含背景、摘要、事实及技术、应用、政策、资本四个维度的影响 | [`daily-ai-insight.json`](docs/examples/daily-ai-insight.json) |
-| 趋势判断 | 事件级四维影响 + 跨事件 topic trend；不足两个事件时标记 `weak_signal` | [聚类与趋势逻辑](src/daily_ai_insight/analysis.py) |
-| 风险或机会提示 | 作为 inference 单独展示，不与事实混同 | [完整日报](docs/examples/daily-ai-insight.md) |
-| 可视化 | Topic 分布柱状图 + Importance/Attention 散点图，颜色编码 Authority | [自包含 HTML](docs/examples/daily-ai-insight.html) |
-| 如何避免一次性生成整篇报告 | 明确划分采集、规范化、去重、抽取、校验、分析和渲染阶段 | [系统架构](docs/architecture.md) |
-| AI 在哪里使用，失败时怎样处理 | 单文档提示词、严格输出、一次修复、提供方切换、隔离区和离线规则路径 | [提示词](prompts/extract_v2_zh.md) |
-| 代码、原始数据、输出示例、说明文档是否完整 | 全部在本仓库中可直接访问 | [目录结构](#六仓库目录) |
+| 近期 AI 信息采集 | 固定示例包含来自 7 个配置源的 20 条记录 | [`raw-2026-07-21.jsonl`](docs/examples/raw-2026-07-21.jsonl) |
+| 中英文覆盖 | 固定示例包含 5 条中文和 15 条英文记录，中文占 25% | [示例说明](docs/examples/README.md) |
+| 基础字段完整性 | `RawDocument` 保留标题、摘要、来源、URL、发布时间和来源追踪信息 | [`raw_document.schema.json`](schemas/raw_document.schema.json) |
+| 结构化数据合同 | 7 类版本化 Schema 覆盖原始数据、规范化数据、洞察、事件、失败、报告和运行清单 | [Schema 设计说明](docs/schema-design.md) |
+| 深度结构化抽取 | 抽取实体、事实、声明、事件类型、主题、四维影响、风险、机会、置信度和证据 | [`insights-2026-07-21.jsonl`](docs/examples/insights-2026-07-21.jsonl) |
+| 重要事件排名 | 事件聚类后按透明公式排序，报告输出 3–5 个重要事件 | [日报 Markdown](docs/examples/daily-ai-insight.md) |
+| 事件背景与影响 | 每个重要事件包含背景、摘要、事实及技术、应用、政策、资本四维影响 | [`daily-ai-insight.json`](docs/examples/daily-ai-insight.json) |
+| 趋势分析 | 按主题聚合跨事件信号；不足两个独立事件时标记 `weak_signal` | [聚类与趋势逻辑](src/daily_ai_insight/analysis.py) |
+| 风险与机会 | 作为分析推断单独输出，不与来源事实混合 | [完整日报](docs/examples/daily-ai-insight.md) |
+| 可视化 | 生成主题分布柱状图和重要性—关注度散点图 | [自包含 HTML](docs/examples/daily-ai-insight.html) |
+| 阶段式处理 | 明确划分采集、规范化、去重、抽取、校验、分析和渲染阶段 | [系统架构](docs/architecture.md) |
+| 模型路由与错误处理 | 支持单文档提示词、严格输出、一次修复、提供方切换、隔离区和离线路径 | [提示词](prompts/extract_v2_zh.md) |
+| 项目文件 | 代码、原始数据、输出示例和说明文档均保存在仓库中 | [目录结构](#六仓库目录) |
 
-## 三、先看一份真实日报
+## 三、示例输出
 
 主示例对应报告日 2026-07-22（`Asia/Shanghai`），运行 ID 为 `20260722T001506Z_d4426e11`。
 
@@ -82,7 +82,7 @@
 
 ## 四、当前版本的边界
 
-### 4.1 现在已经具备
+### 4.1 已实现功能
 
 - 7 类新闻、研究、开源和人工数据源。
 - HTML/Unicode 清洗、URL 规范化、UTC 时间统一、语言检测和 AI 候选过滤。
@@ -93,7 +93,7 @@
 - JSON、Markdown 和自包含 HTML/Plotly 三种报告产物。
 - 离线 fixture、单元测试、收集器合同测试、Schema 测试、渲染测试和端到端测试。
 
-### 4.2 为了保持轻量与可信，暂时不做
+### 4.2 非目标
 
 - 不绕过登录、付费墙、robots、CAPTCHA 或反爬措施。
 - 不批量保存或再分发受版权保护的媒体全文。
@@ -148,7 +148,7 @@ flowchart LR
 │   ├── architecture.md           # 阶段边界、时间窗口、信任边界
 │   ├── data-sources.md           # 免费数据源评估和访问策略
 │   ├── schema-design.md          # Schema 分层与字段设计理由
-│   └── examples/                 # 可直接用于演示的完整示例
+│   └── examples/                 # 固定的完整输出示例
 ├── prompts/extract_v2_zh.md           # 带版本的中文结构化抽取提示词
 ├── schemas/                           # 7 个 JSON Schema 2020-12 合同
 ├── src/daily_ai_insight/
@@ -171,7 +171,7 @@ flowchart LR
 
 ### 7.1 数据源
 
-| 来源 | 类型 / 层级 | 免费访问方式 | 为什么选择 | 主要字段 | 故障回退 |
+| 来源 | 类型 / 层级 | 免费访问方式 | 选择理由 | 主要字段 | 故障回退 |
 |---|---|---|---|---|---|
 | Google Blog | RSS / 一手 | 公开 RSS，单次最多 20 条 | 官方产品与公司发布 | title、link、summary、published | 记录官方源覆盖下降，继续其他源 |
 | TechCrunch AI | RSS / 二手 | 公开 RSS，最多 12 条 | 创业、产品、融资和产业动态 | title、link、feed summary、time | 由官方/研究源补足 |
@@ -185,7 +185,7 @@ Hacker News 只能作为热度信号，不会单独被视为事实佐证。人�
 
 数据源的访问条件、评估日期、限额和备选方案见 [免费数据源说明](docs/data-sources.md) 和 [`config/sources.yaml`](config/sources.yaml)。
 
-### 7.2 为什么不使用某些常见来源
+### 7.2 未采用的数据源
 
 - X API 和部分 Reddit 接口存在用量计费，不适合当前的免费数据方案。
 - NewsAPI 免费开发计划有延迟和用途限制，而且不保证可用摘要。
@@ -210,7 +210,7 @@ Hacker News 只能作为热度信号，不会单独被视为事实佐证。人�
 | 4. 去重 | normalized records | canonical URL、content hash、标题相似度 | 重复组 + 代表项 | 保留所有重复成员和原因 |
 | 5. 选择 | eligible records | 时间窗口、中文配额、域名上限、一手源优先 | 最多 20 条 | 覆盖警告 |
 | 6. 抽取 | 单个 normalized document | OpenAI → DeepSeek → heuristic | `InsightRecord` JSONL | Pydantic 严格解析 |
-| 7. 验证 | Insight payload + 源文本 | JSON Schema、字段范围、引用 ID、证据逐字匹配 | valid/repaired/quarantine | 每个提供方最多修复 1 次 |
+| 7. 验证 | Insight payload + 源文本 | JSON Schema、字段范围、中文解释字段、引用 ID、证据逐字匹配 | valid/repaired/quarantine | 每个提供方最多修复 1 次 |
 | 8. 聚类与评分 | validated normalized + insights | 类型、标题、实体、时间聚类；六维评分 | `EventCluster` | 不把转载当独立佐证 |
 | 9. 证据型分析 | ranked events | Top 5、趋势、风险、机会、引用 | `DailyReport` JSON | 单事件趋势只标 `weak_signal` |
 | 10. 报告与图表 | validated report JSON | Jinja 模板 + Plotly | Markdown + HTML | 链接、计数、排名、图表与 JSON 一致 |
@@ -227,7 +227,7 @@ Hacker News 只能作为热度信号，不会单独被视为事实佐证。人�
 
 ### 9.2 核心模型
 
-| 模型 | 主要字段 | 为什么需要 |
+| 模型 | 主要字段 | 设计目的 |
 |---|---|---|
 | `RawDocument` | document/source ID、source kind/tier/language、URL、title、summary、authors、published/collected time、content basis、metadata、engagement、rights note、hash | 保存 source-native 事实、版权边界和稳定身份 |
 | `NormalizedDocument` | canonical URL、normalized text、UTC time、detected language、AI candidate/reasons、duplicate group、quality flags、usable characters | 让窗口、过滤、去重和质量决策可解释 |
@@ -244,7 +244,7 @@ Pydantic 模型位于 [`models.py`](src/daily_ai_insight/models.py)，仓库外�
 
 ## 十、AI 使用方式
 
-### 10.1 AI 在哪里使用
+### 10.1 AI 使用范围
 
 AI 只使用在“单个 `NormalizedDocument` → `InsightPayload`”阶段。以下任务全部由确定性代码完成：
 
@@ -348,9 +348,9 @@ importance = impact        × 30%
 - 趋势强度、风险 inference 和机会 inference；
 - 数据质量、失败、方法和原始来源链接。
 
-报告的分析性正文和固定标签统一使用中文。来源标题、产品名称、代码标识和逐字证据可能保留原始语言，因为它们承担来源核对与证据匹配作用；用于现场讲解的固定 Markdown 日报已经对事件标题和分析正文完成中文整理。
+所有面向读者的报告字段统一使用中文，包括报告标题、事件标题、摘要、事实陈述、四维影响、趋势、风险、机会、数据质量、分析方法、引用标题和图表标签。公司名、产品名、模型名、URL、机器枚举字段和逐字证据保留原始形式，以维持来源追踪与证据匹配。系统在结构化抽取后检查解释字段是否包含中文；远程模型返回英文内容时会进入修复或备用提供方流程。报告渲染前还会进行第二次中文字段校验，未通过时直接终止，不生成不符合语言要求的报告。
 
-### 12.2 可视化为什么这样设计
+### 12.2 可视化设计
 
 HTML 中包含两幅决策导向图表：
 
@@ -413,11 +413,11 @@ MAX_DOMAIN_SHARE=0.30
 
 `.env` 已被 `.gitignore` 忽略。`doctor` 只输出密钥是否已配置，不会输出密钥内容。
 
-> 新闻、研究和开源数据源均为免费公开接口。OpenAI 和 DeepSeek 远程模型 API 是可选增强项，可能按账户与用量计费；离线演示和默认测试不需要它们。
+> 新闻、研究和开源数据源均为免费公开接口。OpenAI 和 DeepSeek 远程模型 API 是可选增强项，可能按账户与用量计费；离线运行和默认测试不需要它们。
 
 ## 十四、运行指南
 
-### 14.1 零网络、零远程 API 费用演示
+### 14.1 离线运行
 
 ```bash
 uv run --frozen daily-ai-insight doctor
@@ -491,7 +491,7 @@ data/
         └── daily-ai-insight.html
 ```
 
-| 产物 | 可以用来了解什么 |
+| 产物 | 用途 |
 |---|---|
 | raw JSONL | 重放采集后所有下游阶段 |
 | normalized JSONL | 检查清洗、时间、语言、过滤和去重决策 |
@@ -501,7 +501,7 @@ data/
 | report JSON | Markdown/HTML/图表的单一事实源 |
 | manifest | 运行时间、窗口、配置哈希、Schema/Prompt 版本、阶段数量、用量、失败和产物哈希 |
 
-## 十六、如何保证结果可信
+## 十六、质量保证与测试
 
 ### 16.1 数据质量要求
 
@@ -537,6 +537,7 @@ uv run --frozen pytest -q
 - 离线 provider 的 Schema 与证据校验；
 - 事件聚类、评分范围、排序稳定性和趋势强度；
 - JSON Schema 逐层校验；
+- 结构化抽取与最终报告的中文字段质量门；
 - Markdown/HTML 确定性渲染、Plotly 和空数据状态；
 - 完整 fixture → report JSON → HTML 端到端流程。
 
@@ -585,7 +586,7 @@ uv run --frozen pytest -q
 - 每条报告保留原始 URL 和来源名称。
 - 不绕过付费墙、不复制媒体全文、不访问受保护端点。
 
-## 十九、为什么选择这样的技术方案
+## 十九、技术选型
 
 | 决策 | 选择 | 理由 |
 |---|---|---|
@@ -614,16 +615,6 @@ uv run --frozen pytest -q
 4. 增加人工审核状态、事实纠错和重新渲染流程。
 5. 为每个收集器增加显式、可选的实时合同冒烟测试。
 6. 在保持文件管道可审计性的前提下，再评估数据库、调度器和审核界面。
-
-## 二十二、演示结束时可以回顾的完整闭环
-
-演示到这里，可以用一句话收尾：这套系统已经把“免费公开信息”连接到“有证据、可解释的 AI 日报”，并且每一步都能继续向前或向后追溯。
-
-- 从 20 条带标题、摘要、来源和时间的原始数据，可以追溯到每条结构化洞察。
-- 从实体、事实、影响与证据，可以继续聚合为五个重要事件、趋势、风险和机会。
-- 从同一份报告 JSON，可以确定性地生成中文 Markdown 和自包含可视化 HTML。
-- 从 7 类 JSON Schema、运行清单与离线测试，可以复现数据边界、模型用法、修复记录和最终结果。
-- 从数据源、架构、提示词与已知限制文档，可以说明设计选择，也可以清楚划定系统当前没有解决的问题。
 
 ## 许可证
 

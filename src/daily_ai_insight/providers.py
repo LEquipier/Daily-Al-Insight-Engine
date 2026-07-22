@@ -52,6 +52,43 @@ def validate_evidence(payload: InsightPayload, document: NormalizedDocument) -> 
         raise ExtractionError("; ".join(errors))
 
 
+def _has_chinese(value: str) -> bool:
+    return bool(re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", value))
+
+
+def validate_chinese_payload(payload: InsightPayload) -> None:
+    """Reject explanatory extraction fields that contain no Chinese text.
+
+    Evidence quotes and proper-name fields deliberately stay outside this gate so
+    source text, company names, model names, and other identifiers remain exact.
+    """
+
+    fields: List[Tuple[str, str]] = [
+        ("relevance_reason", payload.relevance_reason),
+        ("impact.technical", payload.impact.technical),
+        ("impact.application", payload.impact.application),
+        ("impact.policy", payload.impact.policy),
+        ("impact.capital", payload.impact.capital),
+        ("impact_summary", payload.impact_summary),
+    ]
+    fields.extend((f"entities[{index}].role", entity.role) for index, entity in enumerate(payload.entities))
+    fields.extend(
+        (f"key_facts[{index}].statement", fact.statement) for index, fact in enumerate(payload.key_facts)
+    )
+    fields.extend(
+        (f"key_facts[{index}].predicate", fact.predicate) for index, fact in enumerate(payload.key_facts)
+    )
+    fields.extend((f"claims[{index}].statement", claim.statement) for index, claim in enumerate(payload.claims))
+    fields.extend((f"risks[{index}]", value) for index, value in enumerate(payload.risks))
+    fields.extend((f"opportunities[{index}]", value) for index, value in enumerate(payload.opportunities))
+
+    invalid = [name for name, value in fields if not _has_chinese(value)]
+    if invalid:
+        preview = "、".join(invalid[:12])
+        suffix = "等字段" if len(invalid) > 12 else ""
+        raise ExtractionError(f"结构化抽取中文校验失败：{preview}{suffix}必须使用中文")
+
+
 class OpenAIProvider:
     name = "openai"
 
@@ -193,21 +230,53 @@ class HeuristicProvider:
             if entity.lower() in text
         ]
         relevance = min(100, 55 + len(document.filter_reasons) * 5 + (10 if document.source_tier == "primary" else 0))
+        event_labels = {
+            "benchmark": "基准评测",
+            "business_strategy": "商业战略事件",
+            "funding": "融资事件",
+            "infrastructure": "基础设施进展",
+            "model_release": "模型发布",
+            "other": "AI 行业事件",
+            "partnership": "合作事件",
+            "policy_regulation": "政策与监管进展",
+            "product_launch": "产品发布",
+            "research": "研究进展",
+            "security_safety": "安全事件",
+        }
+        topic_labels = {
+            "agents": "智能体",
+            "chips_compute": "芯片与算力",
+            "consumer_ai": "消费级 AI",
+            "developer_tools": "开发工具",
+            "enterprise_ai": "企业 AI",
+            "foundation_models": "基础模型",
+            "multimodal": "多模态",
+            "open_source": "开源生态",
+            "other": "其他主题",
+            "policy": "政策",
+            "research": "研究",
+            "robotics": "机器人",
+            "safety_security": "安全与防护",
+        }
+        subject = entities[0].name if entities else document.source_name
+        event_label = event_labels.get(event_type, "AI 行业事件")
+        topic_label = topic_labels.get(topic, "AI 行业")
+        fact_statement = f"来源记录显示，{subject} 涉及一项{event_label}，主要主题为{topic_label}。"
         evidence = EvidenceSpan(
             source_document_id=document.document_id,
             quote=document.normalized_title[:500],
             field="title",
         )
         fact = KeyFact(
-            statement=f"来源报道：{document.normalized_title}",
-            subject=entities[0].name if entities else document.source_name,
-            predicate="报道",
-            object=document.normalized_title,
+            statement=fact_statement,
+            subject=subject,
+            predicate=f"涉及{event_label}",
+            object=topic_label,
             confidence=0.72 if document.usable_characters >= 100 else 0.55,
             evidence=[evidence],
         )
         claim = Claim(
-            statement=f"来源报道：{document.normalized_title}",
+            statement=fact_statement,
             claim_type="fact",
             confidence=fact.confidence,
             evidence=[evidence],
@@ -267,6 +336,7 @@ class ProviderRouter:
                 try:
                     payload = provider.extract(document, repair_feedback)
                     validate_evidence(payload, document)
+                    validate_chinese_payload(payload)
                     status = "heuristic" if provider.name == "heuristic" else ("repaired" if attempt else "valid")
                     return (
                         InsightRecord(

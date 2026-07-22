@@ -41,7 +41,7 @@
 
 ### `DailyReport` 与 `RunManifest`
 
-- `DailyReport` 固化时间窗口、覆盖情况、重要事件、趋势、分析推断、引用和可视化数据。
+- `DailyReport` 固化时间窗口、覆盖情况、重要事件、趋势、分析推断、引用和可视化数据；面向读者的自然语言字段必须包含中文。
 - `RunManifest` 固化输入输出哈希、配置哈希、版本、阶段计数、模型用量、失败与降级标志。
 
-Schema 文件由 `daily-ai-insight schemas` 生成，位于 `schemas/*.schema.json`。模型响应先经 Pydantic 解析，再经证据语义校验；阶段产物在下游读取前还会使用 JSON Schema 2020-12 重新校验。
+Schema 文件由 `daily-ai-insight schemas` 生成，位于 `schemas/*.schema.json`。模型响应先经 Pydantic 解析，再经证据语义校验和中文解释字段校验；阶段产物在下游读取前还会使用 JSON Schema 2020-12 重新校验。报告渲染前会再次检查面向读者的字段是否包含中文。

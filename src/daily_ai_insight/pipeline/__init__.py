@@ -194,7 +194,7 @@ def run_pipeline(
             fixture = REPO_ROOT / "tests" / "fixtures" / "raw_sample.jsonl"
             raw_documents = read_jsonl(fixture, RawDocument) if fixture.exists() else []
             if not raw_documents:
-                errors.append("Offline fixture was empty; report will contain no events.")
+                errors.append("离线样例为空，报告将不包含事件。")
             manifest.source_stats = {
                 "configured": len(load_sources()),
                 "attempted": 0,
@@ -254,7 +254,7 @@ def run_pipeline(
                 provider_errors=[item],
             )
             for item in extraction_errors
-            if "terminal extraction failure" in item
+            if "抽取最终失败" in item
         ]
         for item in quarantined:
             validate_against_schema("extraction_failure", item)

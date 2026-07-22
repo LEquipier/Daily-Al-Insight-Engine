@@ -12,7 +12,7 @@
 ### {{ loop.index }}. {{ view.event.title }}
 
 - 重要性：**{{ "%.1f"|format(view.event.score.total) }}/100**
-- 事件类型与主题：`{{ view.event.event_type }}` / `{{ view.event.primary_topic }}`
+- 事件类型与主题：{{ view.event_type_label }} / {{ view.topic_label }}
 - 独立配置来源：{{ view.event.source_count }} 个；一手来源：{{ view.event.primary_source_count }} 个
 - 证据：{{ view.citation_labels|join("、") if view.citation_labels else "没有可显示的引用" }}
 
@@ -46,7 +46,7 @@
 ## 趋势信号
 
 {% if trend_views %}{% for view in trend_views %}
-- **{{ view.trend.name }}** (`{{ view.trend.status }}`): {{ view.trend.analysis }} {{ view.citation_labels|join("") }}
+- **{{ view.trend.name }}**（{{ view.status_label }}）：{{ view.trend.analysis }} {{ view.citation_labels|join("") }}
 {% endfor %}{% else %}- 没有趋势信号达到最低证据门槛。
 {% endif %}
 
@@ -75,7 +75,7 @@
 
 ## 来源
 
-{% for citation in report.citations %}[{{ citation.number }}] [{{ citation.title }}]({{ citation.url }}) — {{ citation.source_name }}{% if citation.published_at %}, {{ citation.published_at }}{% endif %}
+{% for citation in report.citations %}[{{ citation.number }}] [{{ citation.title }}]({{ citation.url }}) — {{ citation.source_name }}{% if citation.published_at %}，{{ citation.published_at }}{% endif %}
 
 {% else %}本次报告没有引用来源。
 {% endfor %}

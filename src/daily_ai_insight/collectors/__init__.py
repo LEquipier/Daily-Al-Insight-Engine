@@ -289,7 +289,7 @@ def collect_all(sources: List[Dict[str, Any]], settings: Settings) -> Tuple[List
                     for document in batch
                     for warning in document.raw_metadata.get("collector_warnings", [])
                 }:
-                    errors.append(f"{source.get('id', 'unknown')}: partial: {warning}")
+                    errors.append(f"来源 {source.get('id', 'unknown')} 部分失败：{warning}")
             except Exception as exc:
-                errors.append(f"{source.get('id', 'unknown')}: {type(exc).__name__}: {exc}")
+                errors.append(f"来源 {source.get('id', 'unknown')} 采集失败：{type(exc).__name__}: {exc}")
     return documents, errors

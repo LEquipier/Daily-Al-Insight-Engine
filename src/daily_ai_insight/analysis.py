@@ -37,6 +37,20 @@ EVENT_IMPACT = {
     "other": 50,
 }
 
+EVENT_TYPE_LABELS = {
+    "benchmark": "基准评测",
+    "business_strategy": "商业战略",
+    "funding": "融资事件",
+    "infrastructure": "基础设施进展",
+    "model_release": "模型发布",
+    "other": "AI 行业事件",
+    "partnership": "合作事件",
+    "policy_regulation": "政策与监管进展",
+    "product_launch": "产品发布",
+    "research": "研究进展",
+    "security_safety": "安全事件",
+}
+
 TOPIC_LABELS = {
     "agents": "智能体",
     "chips_compute": "芯片与算力",
@@ -46,11 +60,30 @@ TOPIC_LABELS = {
     "foundation_models": "基础模型",
     "multimodal": "多模态",
     "open_source": "开源生态",
+    "other": "其他主题",
     "policy": "政策",
     "research": "研究",
     "robotics": "机器人",
     "safety_security": "安全与防护",
 }
+
+
+def _report_title(document: NormalizedDocument, insight: InsightRecord) -> str:
+    """生成中文报告标题，同时保留公司、模型和产品的原始名称。"""
+
+    if re.search(r"[\u3400-\u9fff]", document.normalized_title):
+        return document.normalized_title
+    entity = next(
+        (
+            item.name
+            for item in insight.entities
+            if item.entity_type in {"company", "model", "product", "organization", "person"}
+        ),
+        document.source_name,
+    )
+    event_label = EVENT_TYPE_LABELS.get(insight.event_type, "AI 行业事件")
+    topic_label = TOPIC_LABELS.get(insight.primary_topic, "AI 行业")
+    return f"{entity}：{event_label}（{topic_label}）"
 
 
 def _title_similarity(left: str, right: str) -> float:
@@ -186,7 +219,7 @@ def cluster_events(
         events.append(
             EventCluster(
                 event_id="evt_" + hashlib.sha256(event_seed).hexdigest()[:16],
-                title=representative_doc.normalized_title,
+                title=_report_title(representative_doc, representative_insight),
                 event_type=representative_insight.event_type,
                 primary_topic=representative_insight.primary_topic,
                 time_start=min(published) if published else None,
@@ -274,11 +307,12 @@ def build_report(
     used_document_ids = {document_id for event in events for document_id in event.member_document_ids}
     citation_documents = [item for item in documents if item.document_id in used_document_ids]
     citation_documents.sort(key=lambda item: (item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    insight_by_document = {item.document_id: item for item in insights}
     citations = [
         SourceCitation(
             number=index,
             document_id=item.document_id,
-            title=item.normalized_title,
+            title=_report_title(item, insight_by_document[item.document_id]),
             url=item.canonical_url,
             source_name=item.source_name,
             published_at=item.published_at,

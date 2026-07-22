@@ -1,5 +1,6 @@
 """Render validated reports to JSON, Markdown, and self-contained HTML."""
 
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -12,11 +13,30 @@ from ..io import validate_against_schema, write_json
 from ..models import DailyReport
 
 
+EVENT_TYPE_LABELS = {
+    "benchmark": "基准评测",
+    "business_strategy": "商业战略",
+    "funding": "融资事件",
+    "infrastructure": "基础设施进展",
+    "model_release": "模型发布",
+    "other": "其他事件",
+    "partnership": "合作事件",
+    "policy_regulation": "政策与监管",
+    "product_launch": "产品发布",
+    "research": "研究进展",
+    "security_safety": "安全事件",
+}
+
 TOPIC_LABELS = {
     "foundation_models": "基础模型",
     "agents": "智能体",
+    "chips_compute": "芯片与算力",
+    "consumer_ai": "消费级 AI",
     "developer_tools": "开发工具",
     "enterprise_ai": "企业 AI",
+    "multimodal": "多模态",
+    "open_source": "开源生态",
+    "other": "其他主题",
     "robotics": "机器人",
     "safety_security": "安全与防护",
     "policy": "政策",
@@ -24,6 +44,72 @@ TOPIC_LABELS = {
     "hardware": "硬件",
     "capital": "资本",
 }
+
+TREND_STATUS_LABELS = {
+    "corroborated": "已得到多个事件佐证",
+    "weak_signal": "早期信号",
+}
+
+
+def _has_chinese(value: str) -> bool:
+    return bool(re.search(r"[\u3400-\u9fff]", value))
+
+
+def _validate_chinese_report(report: DailyReport) -> None:
+    """拒绝面向读者的主要报告字段缺少中文内容。"""
+
+    fields: List[Tuple[str, str]] = [
+        ("executive_summary", report.executive_summary),
+        ("coverage_summary", report.coverage_summary),
+    ]
+    for event_index, event in enumerate(report.top_events):
+        prefix = f"top_events[{event_index}]"
+        fields.extend(
+            [
+                (f"{prefix}.title", event.title),
+                (f"{prefix}.summary", event.summary),
+                (f"{prefix}.background", event.background),
+                (f"{prefix}.impact.technical", event.impact.technical),
+                (f"{prefix}.impact.application", event.impact.application),
+                (f"{prefix}.impact.policy", event.impact.policy),
+                (f"{prefix}.impact.capital", event.impact.capital),
+                (f"{prefix}.score_explanation", event.score_explanation),
+            ]
+        )
+        fields.extend((f"{prefix}.facts[{index}]", item.statement) for index, item in enumerate(event.facts))
+        fields.extend((f"{prefix}.facts[{index}].predicate", item.predicate) for index, item in enumerate(event.facts))
+        fields.extend(
+            (f"{prefix}.disputed_facts[{index}]", item.statement)
+            for index, item in enumerate(event.disputed_facts)
+        )
+        fields.extend((f"{prefix}.entities[{index}].role", item.role) for index, item in enumerate(event.entities))
+        fields.extend((f"{prefix}.risks[{index}]", item) for index, item in enumerate(event.risks))
+        fields.extend((f"{prefix}.opportunities[{index}]", item) for index, item in enumerate(event.opportunities))
+        fields.extend((f"{prefix}.contradictions[{index}]", item) for index, item in enumerate(event.contradictions))
+        fields.extend(
+            (f"{prefix}.unresolved_questions[{index}]", item)
+            for index, item in enumerate(event.unresolved_questions)
+        )
+    for trend_index, trend in enumerate(report.trends):
+        fields.extend(
+            [
+                (f"trends[{trend_index}].name", trend.name),
+                (f"trends[{trend_index}].analysis", trend.analysis),
+            ]
+        )
+    fields.extend((f"risks[{index}]", item) for index, item in enumerate(report.risks))
+    fields.extend((f"opportunities[{index}]", item) for index, item in enumerate(report.opportunities))
+    fields.extend((f"methodology_notes[{index}]", item) for index, item in enumerate(report.methodology_notes))
+    fields.extend((f"data_quality_notes[{index}]", item) for index, item in enumerate(report.data_quality_notes))
+    fields.extend((f"citations[{index}].title", item.title) for index, item in enumerate(report.citations))
+    fields.extend(
+        (f"visualization_data.event_points[{index}].title", item.title)
+        for index, item in enumerate(report.visualization_data.event_points)
+    )
+    invalid = [name for name, value in fields if value and not _has_chinese(value)]
+    if invalid:
+        preview = "、".join(invalid[:8])
+        raise ValueError(f"报告中文校验失败，以下字段缺少中文内容：{preview}")
 
 
 def _event_views(report: DailyReport) -> List[Dict[str, Any]]:
@@ -44,6 +130,8 @@ def _event_views(report: DailyReport) -> List[Dict[str, Any]]:
         views.append(
             {
                 "event": event,
+                "event_type_label": EVENT_TYPE_LABELS.get(event.event_type, event.event_type),
+                "topic_label": TOPIC_LABELS.get(event.primary_topic, event.primary_topic),
                 "citation_labels": [f"[{number}]" for number in numbers],
                 "fact_citations": fact_citations,
             }
@@ -56,6 +144,7 @@ def _trend_views(report: DailyReport) -> List[Dict[str, Any]]:
     return [
         {
             "trend": trend,
+            "status_label": TREND_STATUS_LABELS.get(trend.status, trend.status),
             "citation_labels": [
                 f"[{number}]"
                 for number in sorted(
@@ -119,6 +208,7 @@ def _chart(report: DailyReport) -> str:
 
 def render_report(report: DailyReport, output_dir: Path, stem: str = "daily-ai-insight") -> Tuple[Path, Path, Path]:
     validate_against_schema("daily_report", report)
+    _validate_chinese_report(report)
     output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / f"{stem}.json"
     markdown_path = output_dir / f"{stem}.md"

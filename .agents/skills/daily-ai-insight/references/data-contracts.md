@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 采集 | 来源 API、RSS、人工输入 | `data/raw/<date>.jsonl` | 原始 Schema 有效，来源信息完整 |
 | 规范化 | 原始 JSONL | `data/normalized/<date>.jsonl` | 规范化 Schema 和去重元数据有效 |
-| 抽取 | 规范化 JSONL | `data/structured/<date>.jsonl` | 结构化 Schema 与证据检查通过 |
+| 抽取 | 规范化 JSONL | `data/structured/<date>.jsonl` | 结构化 Schema、证据检查与中文解释字段检查通过 |
 | 分析 | 结构化 JSONL | `data/events/<date>.json`、报告数据 JSON | 事件与报告 Schema 通过 |
 | 渲染 | 已验证的报告数据 JSON | `data/reports/` 下的 Markdown 和 HTML | 链接、图表和汇总数与 JSON 一致 |
 
@@ -82,6 +82,8 @@
 - 明确标记为推断的风险与机会。
 - 数据源失败、排除记录、限制和分析方法。
 - 从同一批已验证事件记录生成的可视化数据集。
+- 面向读者的标题、摘要、事实陈述、影响、趋势、风险、机会、质量说明、方法和引用标题均使用中文；逐字证据和机器字段保留原始形式。
+- 结构化抽取中的相关性理由、实体角色、事实与声明、四维影响、风险和机会必须包含中文；专有名称和逐字证据不受此限制。
 
 ## `RunManifest`
 

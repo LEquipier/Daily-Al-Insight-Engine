@@ -43,7 +43,7 @@
     <article class="card">
       <span class="score">{{ "%.1f"|format(view.event.score.total) }}</span>
       <h3>{{ loop.index }}. {{ view.event.title }}</h3>
-      <div class="tags">{{ view.event.event_type }} · {{ view.event.primary_topic }} · {{ view.event.source_count }} 个来源</div>
+      <div class="tags">{{ view.event_type_label }} · {{ view.topic_label }} · {{ view.event.source_count }} 个来源</div>
       <p>{{ view.event.summary }}</p>
       <p><strong>背景：</strong> {{ view.event.background }}</p>
       <ul><li><strong>技术：</strong> {{ view.event.impact.technical }}</li><li><strong>应用：</strong> {{ view.event.impact.application }}</li><li><strong>政策：</strong> {{ view.event.impact.policy }}</li><li><strong>资本：</strong> {{ view.event.impact.capital }}</li></ul>
@@ -59,7 +59,7 @@
   <section class="panel">{{ chart_html|safe }}</section>
 
   <h2>趋势信号</h2>
-  <section class="panel"><ul>{% for view in trend_views %}<li><strong>{{ view.trend.name }}</strong>（{{ view.trend.status }}）：{{ view.trend.analysis }} {% for label in view.citation_labels %}{{ label }}{% endfor %}</li>{% else %}<li>没有趋势信号达到最低证据门槛。</li>{% endfor %}</ul></section>
+  <section class="panel"><ul>{% for view in trend_views %}<li><strong>{{ view.trend.name }}</strong>（{{ view.status_label }}）：{{ view.trend.analysis }} {% for label in view.citation_labels %}{{ label }}{% endfor %}</li>{% else %}<li>没有趋势信号达到最低证据门槛。</li>{% endfor %}</ul></section>
 
   <section class="two">
     <div><h2>风险提示（分析推断）</h2><div class="panel"><ul>{% for item in report.risks %}<li>{{ item }}</li>{% else %}<li>本次没有生成具体风险推断。</li>{% endfor %}</ul></div></div>
